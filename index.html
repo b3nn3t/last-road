@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - S.T.A.L.K.E.R. Role Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+    <style>
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.8)), 
+                        url('img/hero-bg.jpg') no-repeat center center/cover !important;
+        }
+        .auth-buttons .btn-donate {
+            background: rgba(255, 153, 0, 0.1);
+            border: 1px solid var(--primary-color);
+            padding: 5px 15px;
+            border-radius: 4px;
+            box-shadow: 0 0 10px rgba(255, 153, 0, 0.2);
+            transition: 0.3s;
+            color: #fff;
+            text-decoration: none;
+            text-transform: uppercase;
+            font-family: var(--font-heading);
+            font-size: 16px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .auth-buttons .btn-donate:hover {
+            background: var(--primary-color);
+            color: #000;
+            box-shadow: 0 0 20px rgba(255, 153, 0, 0.4);
+        }
+        .auth-buttons .btn-promo:hover {
+            background: #00ff00 !important;
+            color: #000 !important;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.4) !important;
+        }        
+        /* Анимация появления при скролле */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s ease-out;
+        }
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Эффект свечения для заголовка */
+        .hero h1 {
+            text-shadow: 0 0 20px rgba(255, 204, 0, 0.3);
+            animation: glow 3s infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(255, 204, 0, 0.2); }
+            to { text-shadow: 0 0 30px rgba(255, 204, 0, 0.5); }
+        }
+
+        /* Анимация кнопок */
+        .hero-actions .btn {
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+        .hero-actions .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+        }
+
+        /* Анимация вращения логотипа (эффект юлы на 8 секунд при загрузке) */
+        .spinning-logo {
+            width: 180px;
+            height: auto;
+            margin-bottom: 30px;
+            animation: yula 8s ease-in-out forwards;
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.8)) grayscale(20%) contrast(110%);
+            perspective: 1000px;
+            transform-origin: center;
+        }
+        @keyframes yula {
+            0% { transform: perspective(1000px) rotateY(0deg); }
+            25% { transform: perspective(1000px) rotateY(30deg); }
+            50% { transform: perspective(1000px) rotateY(0deg); }
+            75% { transform: perspective(1000px) rotateY(-30deg); }
+            100% { transform: perspective(1000px) rotateY(0deg); }
+        }        
+        /* Стили для модального окна PVE */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.4s ease;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            border: 2px solid var(--primary-color);
+            border-radius: 10px;
+            padding: 40px;
+            max-width: 700px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 0 30px rgba(255, 204, 0, 0.2);
+            transform: scale(0.9);
+            animation: modalSlide 0.4s forwards ease-out;
+        }
+        @keyframes modalSlide {
+            to { transform: scale(1); }
+        }
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            color: var(--primary-color);
+            font-size: 30px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .modal-close:hover {
+            color: #fff;
+            transform: rotate(90deg);
+        }
+        .modal-content h2 {
+            margin-top: 0;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 204, 0, 0.3);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+        .modal-text {
+            font-size: 18px;
+            line-height: 1.8;
+            color: #ddd;
+        }
+        .modal-text p {
+            margin-bottom: 20px;
+        }
+        .modal-text b {
+            color: var(--primary-color);
+        }
+        
+        /* Анимация для форума */
+        .work-animation {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 40px;
+            margin: 40px 0;
+            font-size: 60px;
+            color: var(--primary-color);
+            height: 100px;
+        }
+        .hammer {
+            animation: hammerHit 1.2s infinite ease-in-out;
+            transform-origin: bottom right;
+            display: inline-block;
+        }
+        .wrench {
+            animation: wrenchRotate 2.5s infinite linear;
+            display: inline-block;
+        }
+        @keyframes hammerHit {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(-35deg); }
+        }
+        @keyframes wrenchRotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        html {            scroll-behavior: smooth;
+        }    </style>
+</head>
+<body>
+    <!-- Экран защиты (Shield) -->
+    <div id="shield-overlay">
+        <img src="img/anim.png" alt="Shield Logo" class="shield-logo">
+        <div class="shield-status" id="shield-status">Проверка безопасности...</div>
+        <div class="shield-bar-container">
+            <div class="shield-bar-progress" id="shield-bar"></div>
+        </div>
+        <div class="shield-info">
+            <p>Last Road Shield v1.0.0</p>
+            <p id="shield-ip">Статус: Проверка!</p>
+        </div>    </div>
+
+    <header>        <nav>
+            <div class="logo"><a href="index.html" style="color: inherit; text-decoration: none;">LAST ROAD</a></div>
+            <ul class="nav-menu">
+                <li><a href="rules.html">Правила</a></li>
+                <li><a href="lore.html">ЛОР</a></li>
+                <li><a href="gallery.html">Галерея</a></li>
+                <li><a href="#" onclick="showForumInfo(event)">Форум</a></li>
+            </ul>            <div class="auth-buttons" id="auth-zone">
+                <a href="promo.html" class="btn-donate btn-promo" style="margin-right: 15px; border-color: #00ff00; background: rgba(0, 255, 0, 0.1); box-shadow: 0 0 10px rgba(0, 255, 0, 0.2);">Акции</a>
+                <a href="donate.html" class="btn-donate" style="margin-right: 15px;">Донат</a>
+                <a href="#" onclick="login()" class="btn btn-primary" id="steam-login">Войти через Steam</a>
+                <a href="ucp.html" class="btn btn-outline" id="ucp-btn" style="display: none;">Личный кабинет</a>
+            </div>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="container animate__animated animate__fadeIn">
+            <img src="img/anim.png" alt="Logo" class="spinning-logo">
+            <h1>ИГРАЙ В САМЫЙ ИНТЕРЕСНЫЙ ПРОЕКТ DAYZ</h1>
+            <p>Окунись в атмосферу Чернобыльской Зоны Отчуждения и насладись качественной ролевой игрой на проекте Last Road Hard RP.</p>
+            <div class="hero-actions">
+                <a href="#how-to-start" class="btn btn-large btn-primary">Начать игру</a>
+                <a href="#features" class="btn btn-large btn-outline">О проекте</a>
+                <a href="#" onclick="showPveInfo(event)" class="btn btn-large btn-outline">PVE (В разработке)</a>
+            </div>        </div>
+    </section>
+
+    <section class="news reveal">
+        <div class="container">
+            <h2>Новости проекта</h2>
+            <div class="news-carousel">
+                <div class="news-track" id="news-track">
+                    <!-- Новости загружаются скриптом -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features reveal" id="features">        <div class="container">
+            <h2>Уникальные возможности</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Hard RP сервер</h3>
+                    <p>Мы ставим перед собой планку Hard RP сервера, заставляющего ваших персонажей встречаться на своем пути со взлетами и падениями.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Интересный и захватывающий контент</h3>
+                    <p>Красивые модели скинов, мутантов и оружия. Мы берём только самое лучшее.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Детализация</h3>
+                    <p>Насыщенные игровые локации, которые оставят на каждом неизгладимое впечатление. Максимальная детализация. А так-же карта, которую вы нигде не видели</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Сюжетные линии</h3>
+                    <p>Разносторонний сюжет, доступный каждому игроку. Неожиданные повороты, предательство и борьба с неизведанным.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Атмосфера Зоны</h3>
+                    <p>Уникальные звуки, погодные эффекты и визуальная составляющая, которые заставят вас поверить в реальность происходящего.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Экономика и торговля</h3>
+                    <p>Продуманная система бартера и денежных отношений. Каждый патрон на счету, а каждая сделка может стать последней.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Медицина и выживание</h3>
+                    <p>Сложная система ранений и болезней. Выживание в Зоне — это не только стрельба, но и умение вовремя перевязать раны.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Группировки</h3>
+                    <p>Вступайте в ряды официальных группировок или создайте свою банду. Влияйте на расстановку сил в Зоне Отчуждения.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-to-start reveal" id="how-to-start">
+        <div class="container">
+            <h2>Как начать игру на Last Road?</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <h3>Правила</h3>
+                    <p>Ознакомьтесь с правилами нашего проекта на этом сайте. Это поможет вам в прохождении регистрации.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <h3>Подать заявку</h3>
+                    <p>Пройдите легкий UCP Тест, чтобы подтвердить знание правил и готовность к игре. Кнопка "Войти через Steam" или "Личный Кабинет" в правом верхнем углу сайта. Ждём именно твою заявку!</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <h3>DAYZ и Лаунчер</h3>
+                    <p>Если у вас нету официальной лицензии DAYZ, вам она понадобится! А после первого пункта, скачайте лаунчер DZSA и начните свое путешествие в Зону Отчуждения.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="download reveal">
+        <div class="container">
+            <h2>Готовы начать?</h2>
+            <p>Если нету лицензии DAYZ, купите её по кнопке ниже. После этого, скачайте DZA Launcher прямо сейчас. Купол уже ждёт тебя в игре!</p>
+            <div class="download-buttons">
+                <a href="https://store.steampowered.com/app/221100/DayZ/" target="_blank" class="btn btn-large btn-outline">Купить лицензию DAYZ</a>
+                <a href="https://dzal.online/ru" target="_blank" class="btn btn-large btn-primary">Скачать Лаунчер DZA</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <div class="social-links" style="margin-bottom: 15px;">
+                <a href="https://discord.gg/aRmV8PpGs2" target="_blank" style="margin: 0 10px; color: #fff; font-size: 24px; text-decoration: none;"><i class="fab fa-discord"></i></a>
+                <a href="https://t.me/merdeksrp" target="_blank" style="margin: 0 10px; color: #fff; font-size: 24px; text-decoration: none;"><i class="fab fa-telegram"></i></a>
+                <a href="https://vk.com/dayzlastroad" target="_blank" style="margin: 0 10px; color: #fff; font-size: 24px; text-decoration: none;"><i class="fab fa-vk"></i></a>
+                <a href="https://www.youtube.com/@MerdekSRP" target="_blank" style="margin: 0 10px; color: #fff; font-size: 24px; text-decoration: none;"><i class="fab fa-youtube"></i></a>
+                <a href="https://www.twitch.tv/merdeks" target="_blank" style="margin: 0 10px; color: #fff; font-size: 24px; text-decoration: none;"><i class="fab fa-twitch"></i></a>
+            </div>            <p>&copy; 2026 Last Road. Все права защищены.</p>
+            <p>Автор: <a href="https://vk.com/llletvinenko" target="_blank" style="color: var(--primary-color); text-decoration: none;">bennet</a></p>
+            <p>С любовью для проекта</p>
+        </div>
+    </footer>
+
+    <!-- Модальное окно PVE -->
+    <div id="pveModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closePveModal()">&times;</span>
+            <h2><i class="fas fa-shield-alt"></i> PVE СЕРВЕР: НОВАЯ ЭРА ВЫЖИВАНИЯ</h2>
+            <div class="modal-text">
+                <p>Сталкер, ты слышишь этот гул? Это не просто выброс. Это рождение нового мира в рамках проекта <b>Last Road</b>.</p>
+                <p>Мы работаем над созданием уникального <b>PVE-пространства</b>, где главным врагом станет сама Зона. Забудь о пулях в спину от других выживших — здесь тебе придется объединиться с ними, чтобы противостоять истинному ужасу.</p>
+                <p><b>Что тебя ждет:</b></p>
+                <ul>
+                    <li>Сложнейшие рейды на закрытые объекты и лаборатории.</li>
+                    <li>Уникальные мутанты с продвинутым интеллектом, способные выследить тебя по запаху.</li>
+                    <li>Глубокая система крафта и обустройства собственного убежища.</li>
+                    <li>Динамические аномальные поля, меняющиеся после каждого выброса.</li>
+                </ul>
+                <p>Разработка идет полным ходом. Мы оттачиваем каждый винтик, чтобы твое погружение было максимально глубоким. Следи за новостями в нашем Discord!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closePveModal()">Понял, жду!</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно Форума -->
+    <div id="forumModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeForumModal()">&times;</span>
+            <h2><i class="fas fa-tools"></i> ФОРУМ В РАЗРАБОТКЕ</h2>
+            <div class="modal-text">
+                <p>Сталкер, наши техники сейчас активно работают над созданием защищенного канала связи.</p>
+                
+                <div class="work-animation">
+                    <i class="fas fa-hammer hammer"></i>
+                </div>
+                <p>Совсем скоро здесь появится полноценный <b>Форум Last Road</b>, где ты сможешь обсуждать последние новости Зоны, торговать хабаром и искать напарников для рейдов.</p>
+                <p>Мы настраиваем шифрование и проверяем базу данных на наличие "жучков". Потерпи еще немного!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeForumModal()">Принято, жду связи!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Логика экрана защиты (Shield)
+        (function() {
+            const shield = document.getElementById('shield-overlay');
+            const bar = document.getElementById('shield-bar');
+            const status = document.getElementById('shield-status');
+            const ipInfo = document.getElementById('shield-ip');
+            
+            // Проверка, проходил ли пользователь проверку в этой сессии
+            if (sessionStorage.getItem('shield_passed')) {
+                if (shield) shield.style.display = 'none';
+                document.body.style.overflow = 'auto';
+                return;
+            }
+
+            if (ipInfo) ipInfo.innerText = `Status: Analyzing`;
+
+            let progress = 0;
+            const interval = setInterval(() => {
+                progress += Math.random() * 15;
+                if (progress >= 100) {
+                    progress = 100;
+                    clearInterval(interval);
+                    status.innerText = 'Доступ разрешен';
+                    status.style.color = '#28a745';
+                    
+                    setTimeout(() => {
+                        shield.style.opacity = '0';
+                        shield.style.visibility = 'hidden';
+                        document.body.style.overflow = 'auto';
+                        // Сохраняем флаг прохождения проверки
+                        sessionStorage.setItem('shield_passed', 'true');
+                    }, 800);
+                }
+                bar.style.width = progress + '%';
+                
+                if (progress > 30 && progress < 60) status.innerText = 'Проверка сигнатур...';
+                if (progress > 60 && progress < 90) status.innerText = 'Фильтрация трафика...';
+            }, 200);
+
+            document.body.style.overflow = 'hidden';
+        })();
+
+        function showForumInfo(event) {
+            event.preventDefault();
+            const modal = document.getElementById('forumModal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeForumModal() {
+            const modal = document.getElementById('forumModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        function showPveInfo(event) {            event.preventDefault();
+            const modal = document.getElementById('pveModal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden'; // Запрещаем скролл при открытом окне
+            }
+        }
+
+        function closePveModal() {
+            const modal = document.getElementById('pveModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto'; // Возвращаем скролл
+            }
+        }
+
+        // Закрытие по клику вне окна
+        window.onclick = function(event) {
+            const pveModal = document.getElementById('pveModal');
+            const forumModal = document.getElementById('forumModal');
+            if (event.target == pveModal) {
+                closePveModal();
+            }
+            if (event.target == forumModal) {
+                closeForumModal();
+            }
+        }
+
+        function login() {            window.location.href = '/auth/steam';
+        }
+
+        async function updateAuthUI() {
+            try {
+                const response = await fetch('/api/user');
+                if (response.ok) {
+                    const user = await response.json();
+                    const loginBtn = document.getElementById('steam-login');
+                    const ucpBtn = document.getElementById('ucp-btn');
+                    if (loginBtn) loginBtn.style.display = 'none';
+                    if (ucpBtn) ucpBtn.style.display = 'inline-block';
+                }
+            } catch (err) {
+                console.log('Not logged in');
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', updateAuthUI);
+        function loadSiteNews() {
+            const track = document.getElementById('news-track');
+            const controls = document.querySelector('.carousel-controls');
+            if (!track) return;
+
+            const news = JSON.parse(localStorage.getItem('site_news') || '[]');
+            
+            if (news.length === 0) {
+                track.style.justifyContent = 'center';
+                if (controls) controls.style.display = 'none';
+                track.innerHTML = `
+                    <div class="news-card" style="min-width: 300px; max-width: 400px;">
+                        <div class="news-date">Система</div>
+                        <h3>Новостей пока нет</h3>
+                        <p>Следите за обновлениями проекта в ближайшее время!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            if (news.length <= 2) {
+                track.style.justifyContent = 'center';
+                if (controls) controls.style.display = 'none';
+            } else {
+                track.style.justifyContent = 'flex-start';
+                if (controls) controls.style.display = 'flex';
+            }
+
+            track.innerHTML = '';
+            news.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.innerHTML = `
+                    <div class="news-date">${item.date}</div>
+                    <h3>${item.title}</h3>
+                    <p>${item.text}</p>
+                    <a href="#" class="news-more">Читать далее →</a>
+                `;
+                track.appendChild(card);
+            });
+        }
+
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 150;
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+
+        let currentSlide = 0;
+        function moveSlide(direction) {
+            const track = document.getElementById('news-track');
+            const cards = document.querySelectorAll('.news-card');
+            if (!track || cards.length === 0) return;
+            
+            const cardWidth = cards[0].offsetWidth + 20;
+            const visibleCards = window.innerWidth > 768 ? 4 : 1;
+            const maxSlide = cards.length - visibleCards;
+            
+            currentSlide += direction;
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide > maxSlide) currentSlide = maxSlide;
+            
+            track.style.transform = `translateX(-${currentSlide * cardWidth}px)`;
+        }
+
+        window.addEventListener("scroll", reveal);
+        window.onload = function() {
+            updateAuthUI();
+            loadSiteNews();
+            reveal();
+        };
+
+        setInterval(() => {
+            const cards = document.querySelectorAll('.news-card');
+            const visibleCards = window.innerWidth > 768 ? 4 : 1;
+            if (cards.length > visibleCards) {
+                if (currentSlide >= cards.length - visibleCards) {
+                    currentSlide = -1;
+                }
+                moveSlide(1);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>

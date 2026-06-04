@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - Админ-панель</title>
+    <script>
+        (function() {
+            const theme = localStorage.getItem('site_theme');
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark-theme');
+            }
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/notifications.js"></script>
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #f4f4f4; color: #000; margin: 0; padding: 0; transition: background 0.3s, color 0.3s; }
+        
+        /* Темная тема */
+        :root.dark-theme body, body.dark-theme { background-color: #121212; color: #e0e0e0; }
+        .dark-theme .admin-main, .dark-theme .admin-sidebar { background: #1e1e1e; border-color: #333; }
+        .dark-theme .section-title { border-bottom-color: #333; color: var(--primary-color); }
+        .dark-theme table th { background: #252525; color: #888; border-bottom-color: #333; }
+        .dark-theme table td { border-bottom-color: #333; color: #ccc; }
+        .dark-theme .card { background: #252525 !important; border-color: #333 !important; color: #fff; }
+        .dark-theme input, .dark-theme select, .dark-theme textarea, .dark-theme .editor-content { background: #2c2c2c !important; border-color: #444 !important; color: #fff !important; }
+        .dark-theme .editor-toolbar { background: #333; border-color: #444; }
+        .dark-theme .editor-btn { background: #2c2c2c; border-color: #444; color: #fff; }
+        .dark-theme .admin-nav-list li a { color: #aaa; }
+        .dark-theme .admin-nav-list li a:hover { background: #252525; color: #fff; }
+        .dark-theme .admin-nav-list li a.active { background: #2c2c2c; color: #fff; border-left-color: var(--primary-color); }
+        
+        .admin-header { background: #000; color: #fff; padding: 15px 0; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .header-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .admin-header h1 { font-family: 'Oswald', sans-serif; margin: 0; font-size: 24px; letter-spacing: 1px; color: var(--primary-color); }
+        .main-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 280px 1fr; gap: 30px; }
+        .admin-sidebar { background: #fff; border: 1px solid #ddd; height: fit-content; padding: 10px 0; }
+        .admin-nav-list { list-style: none; padding: 0; margin: 0; }
+        .admin-nav-list li a { display: block; padding: 15px 25px; color: #333; text-decoration: none; font-weight: bold; text-transform: uppercase; font-size: 13px; border-left: 4px solid transparent; transition: 0.2s; cursor: pointer; }
+        .admin-nav-list li a:hover { background: #f9f9f9; color: #000; }
+        .admin-nav-list li a.active { background: #f0f0f0; color: #000; border-left-color: #000; }
+        .admin-main { background: #fff; border: 1px solid #ddd; padding: 30px; min-height: 600px; }
+        .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .section-title h2 { margin: 0; font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 22px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f8f8; text-align: left; padding: 12px 15px; font-size: 12px; text-transform: uppercase; color: #666; border-bottom: 2px solid #eee; }
+        td { padding: 15px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .btn-admin { padding: 8px 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; border: none; cursor: pointer; margin-right: 5px; min-width: 90px; color: #fff; border-radius: 3px; transition: 0.2s; }
+        .btn-admin:hover { opacity: 0.8; transform: translateY(-1px); }
+        .btn-admin:active { transform: translateY(0); }
+        .btn-approve { background: #28a745; }
+        .btn-reject { background: #dc3545; }
+        .btn-retest { background: #fd7e14; }
+        .btn-view { background: #007bff; }
+        .badge { padding: 4px 8px; font-size: 11px; font-weight: bold; text-transform: uppercase; color: #fff; display: inline-block; border-radius: 2px; }
+        .badge-pending { background: #ffcc00; color: #000; }
+        .badge-approved { background: #28a745; }
+        .badge-rejected { background: #dc3545; }
+        .badge-deleted { background: #dc3545; color: #fff; }
+        .badge-retest { background: #fd7e14; }
+        .card { background: #f9f9f9; border: 1px solid #eee; padding: 20px; margin-bottom: 20px; }
+        input[type="text"], textarea, select { width: 100%; padding: 10px; border: 1px solid #ccc; box-sizing: border-box; margin-top: 5px; }
+        
+        /* Стили для редактора текста */
+        .editor-toolbar { display: flex; gap: 5px; background: #eee; padding: 5px; border: 1px solid #ccc; border-bottom: none; margin-top: 10px; flex-wrap: wrap; }
+        .editor-btn { padding: 5px 10px; background: #fff; border: 1px solid #ccc; cursor: pointer; font-size: 12px; font-weight: bold; display: flex; align-items: center; gap: 5px; }
+        .editor-btn:hover { background: #f0f0f0; }
+        .editor-content { width: 100%; min-height: 150px; padding: 15px; border: 1px solid #ccc; background: #fff; overflow-y: auto; outline: none; }
+        .editor-content img { max-width: 100%; height: auto; display: block; margin: 10px 0; border: 1px solid #ddd; }
+
+        /* Роли */
+        .role-dev { color: #ff4444; font-weight: bold; }
+        .role-creator { color: #ff4444; font-weight: bold; }
+        .role-mod { color: #28a745; font-weight: bold; }
+        .role-user { color: #666; }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <div class="header-container">
+            <h1><a href="index.html" style="color: inherit; text-decoration: none;">LAST ROAD ADMIN</a></h1>
+            <a href="ucp.html" style="color: #fff; text-decoration: none; font-size: 13px; font-weight: bold; text-transform: uppercase;">← Вернуться в UCP</a>
+        </div>
+    </div>
+    <div class="main-container">
+        <aside class="admin-sidebar">
+            <ul class="admin-nav-list" id="admin-nav">
+                <li class="nav-item-requests"><a id="nav-requests" onclick="showTab('requests')">Заявки UCP</a></li>
+                <li class="nav-item-interviews"><a id="nav-interviews" onclick="showTab('interviews')">Собеседования</a></li>
+                <li class="nav-item-archive"><a id="nav-archive" onclick="showTab('archive')">Архив заявок</a></li>                <li class="nav-item-whitelist"><a id="nav-whitelist" onclick="showTab('whitelist')">WhiteList</a></li>
+                <li class="nav-item-news"><a id="nav-news" onclick="showTab('news')">Новости сайта</a></li>
+                <li class="nav-item-rules"><a id="nav-edit-rules" onclick="showTab('edit-rules')">Редактировать правила</a></li>
+                <li class="nav-item-quiz"><a id="nav-quiz" onclick="showTab('quiz')">Вопросы теста</a></li>
+                <li class="nav-item-lore"><a id="nav-lore" onclick="showTab('lore')">Редактирование ЛОРа</a></li>
+                <li class="nav-item-donate"><a id="nav-donate" onclick="showTab('donate')">Редактирование Доната</a></li>
+                <li class="nav-item-promo"><a id="nav-promo" onclick="showTab('promo')">Редактирование Акций</a></li>
+                <li class="nav-item-mechanics"><a id="nav-mechanics" onclick="showTab('mechanics')">Редактирование Механик</a></li>
+                <li class="nav-item-gallery"><a id="nav-gallery" onclick="showTab('gallery')">Редактирование Галереи</a></li>
+                <li class="nav-item-users"><a id="nav-users" onclick="showTab('users')">Пользователи</a></li>
+            </ul>
+        </aside>
+        <main class="admin-main">
+            <!-- Заявки -->
+            <div id="tab-requests" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Заявки на WhiteList</h2>
+                    <button class="btn-admin" style="background: #666;" onclick="Notifications.confirm('Очистка', 'Удалить все заявки?', (res) => { if(res) { localStorage.removeItem('ucp_applications'); loadRequests(); } })">Очистить базу</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>SteamID64</th><th>Никнейм</th><th>Персонаж</th><th>Дата</th><th>Статус</th><th>Действие</th></tr>
+                    </thead>
+                    <tbody id="requests-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Собеседования -->
+            <div id="tab-interviews" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Ожидают собеседования</h2>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>SteamID64</th><th>Никнейм</th><th>Персонаж</th><th>Дата</th><th>Действие</th></tr>
+                    </thead>
+                    <tbody id="interviews-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Архив -->            <div id="tab-archive" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Архив всех заявок</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <input type="text" id="search-archive" placeholder="Поиск по SteamID..." style="width: 200px; margin: 0; padding: 5px 10px;" oninput="loadArchive()">
+                        <button class="btn-admin" style="background: #666;" onclick="Notifications.confirm('Очистка', 'Удалить весь архив?', (res) => { if(res) { localStorage.removeItem('ucp_archive'); loadArchive(); } })">Очистить архив</button>
+                    </div>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>SteamID64</th><th>Никнейм</th><th>Персонаж</th><th>Дата</th><th>Статус</th><th>Админ</th><th>Действие</th></tr>
+                    </thead>
+                    <tbody id="archive-body"></tbody>
+                </table>
+            </div>
+
+            <!-- WhiteList -->
+            <div id="tab-whitelist" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Управление WhiteList</h2>
+                    <input type="text" id="search-whitelist" placeholder="Поиск по SteamID..." style="width: 200px; margin: 0; padding: 5px 10px;" oninput="loadWhitelist()">
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>SteamID64</th><th>Никнейм</th><th>Персонаж</th><th>Статус</th><th>Действие</th></tr>
+                    </thead>
+                    <tbody id="whitelist-body"></tbody>
+                </table>
+            </div>
+            <!-- Новости -->
+            <div id="tab-news" class="tab-pane" style="display:none;">
+                <div class="section-title"><h2>Управление новостями</h2></div>
+                <div class="card">
+                    <h3>Добавить новость</h3>
+                    <input type="text" id="news-title" placeholder="Заголовок...">
+                    <div class="editor-toolbar">
+                        <button class="editor-btn" onclick="execCmd('bold')"><i class="fas fa-bold"></i></button>
+                        <button class="editor-btn" onclick="execCmd('italic')"><i class="fas fa-italic"></i></button>
+                        <button class="editor-btn" onclick="execCmd('underline')"><i class="fas fa-underline"></i></button>
+                        <button class="editor-btn" onclick="triggerImageUpload()"><i class="fas fa-image"></i> Фото</button>
+                    </div>
+                    <input type="file" id="editor-image-input" style="display:none" accept="image/*" onchange="handleImageUpload(event)">
+                    <div id="news-text-editor" class="editor-content" contenteditable="true" placeholder="Текст новости..."></div>
+                    <button class="btn-admin btn-approve" style="margin-top:10px;" onclick="addNews()">Опубликовать</button>
+                </div>
+                <table>
+                    <thead><tr><th>Дата</th><th>Заголовок</th><th>Действие</th></tr></thead>
+                    <tbody id="news-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Правила -->
+            <div id="tab-edit-rules" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Редактирование правил</h2>
+                    <button class="btn-admin btn-approve" onclick="addRuleCategory()">+ Добавить категорию</button>
+                </div>
+                <div id="rules-categories-admin"></div>
+                <button class="btn-admin btn-approve" style="width:100%; padding:15px; margin-top:20px;" onclick="saveAllRules()">СОХРАНИТЬ ВСЕ ПРАВИЛА</button>
+            </div>
+
+            <!-- Вопросы -->
+            <div id="tab-quiz" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Вопросы теста (UCP)</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-admin" style="background: #666;" onclick="Notifications.alert('Подсказка по ID', 'Используйте char-name и char-age для связки.')">Подсказка ID</button>
+                        <button class="btn-admin btn-approve" onclick="addQuizSection()">+ Добавить раздел</button>
+                    </div>
+                </div>
+                <div id="quiz-questions-admin"></div>
+                <button class="btn-admin btn-approve" style="width:100%; padding:15px; margin-top:20px;" onclick="saveQuizQuestions()">СОХРАНИТЬ ВСЕ ВОПРОСЫ</button>
+            </div>
+
+            <!-- ЛОР -->
+            <div id="tab-lore" class="tab-pane" style="display:none;">
+                <div class="section-title"><h2>Редактирование ЛОРа</h2></div>
+                <div class="card">
+                    <h3>Текст ЛОРа</h3>
+                    <div class="editor-toolbar">
+                        <button class="editor-btn" onclick="execCmd('bold')"><i class="fas fa-bold"></i></button>
+                        <button class="editor-btn" onclick="execCmd('italic')"><i class="fas fa-italic"></i></button>
+                        <button class="editor-btn" onclick="execCmd('underline')"><i class="fas fa-underline"></i></button>
+                        <button class="editor-btn" onclick="execCmd('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+                        <button class="editor-btn" onclick="execCmd('formatBlock', 'h3')"><i class="fas fa-heading"></i></button>
+                        <button class="editor-btn" onclick="triggerImageUpload()"><i class="fas fa-image"></i> Фото</button>
+                    </div>
+                    <div id="lore-text-editor" class="editor-content" contenteditable="true" style="min-height: 400px;"></div>
+                    <button class="btn-admin btn-approve" style="margin-top:10px; width: 100%; padding: 15px;" onclick="saveLore()">СОХРАНИТЬ ЛОР</button>
+                </div>
+            </div>
+
+            <!-- Донат -->
+            <div id="tab-donate" class="tab-pane" style="display:none;">
+                <div class="section-title"><h2>Редактирование Доната</h2></div>
+                <div class="card">
+                    <h3>Текст страницы Доната</h3>
+                    <div class="editor-toolbar">
+                        <button class="editor-btn" onclick="execCmd('bold')"><i class="fas fa-bold"></i></button>
+                        <button class="editor-btn" onclick="execCmd('italic')"><i class="fas fa-italic"></i></button>
+                        <button class="editor-btn" onclick="execCmd('underline')"><i class="fas fa-underline"></i></button>
+                        <button class="editor-btn" onclick="execCmd('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+                        <button class="editor-btn" onclick="execCmd('formatBlock', 'h3')"><i class="fas fa-heading"></i></button>
+                        <button class="editor-btn" onclick="triggerImageUpload()"><i class="fas fa-image"></i> Фото</button>
+                    </div>
+                    <div id="donate-text-editor" class="editor-content" contenteditable="true" style="min-height: 400px;"></div>
+                    <button class="btn-admin btn-approve" style="margin-top:10px; width: 100%; padding: 15px;" onclick="saveDonate()">СОХРАНИТЬ ДОНАТ</button>
+                </div>
+            </div>
+
+            <!-- Акции -->
+            <div id="tab-promo" class="tab-pane" style="display:none;">
+                <div class="section-title"><h2>Редактирование Акций</h2></div>
+                <div class="card">
+                    <h3>Текст страницы Акций</h3>
+                    <div class="editor-toolbar">
+                        <button class="editor-btn" onclick="execCmd('bold')"><i class="fas fa-bold"></i></button>
+                        <button class="editor-btn" onclick="execCmd('italic')"><i class="fas fa-italic"></i></button>
+                        <button class="editor-btn" onclick="execCmd('underline')"><i class="fas fa-underline"></i></button>
+                        <button class="editor-btn" onclick="execCmd('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+                        <button class="editor-btn" onclick="execCmd('formatBlock', 'h3')"><i class="fas fa-heading"></i></button>
+                        <button class="editor-btn" onclick="triggerImageUpload()"><i class="fas fa-image"></i> Фото</button>
+                    </div>
+                    <div id="promo-text-editor" class="editor-content" contenteditable="true" style="min-height: 400px;"></div>
+                    <button class="btn-admin btn-approve" style="margin-top:10px; width: 100%; padding: 15px;" onclick="savePromo()">СОХРАНИТЬ АКЦИИ</button>
+                </div>
+            </div>
+
+            <!-- Механики -->
+            <div id="tab-mechanics" class="tab-pane" style="display:none;">
+                <div class="section-title"><h2>Редактирование Механик</h2></div>
+                <div class="card">
+                    <h3>Текст страницы Механик</h3>
+                    <div class="editor-toolbar">
+                        <button class="editor-btn" onclick="execCmd('bold')"><i class="fas fa-bold"></i></button>
+                        <button class="editor-btn" onclick="execCmd('italic')"><i class="fas fa-italic"></i></button>
+                        <button class="editor-btn" onclick="execCmd('underline')"><i class="fas fa-underline"></i></button>
+                        <button class="editor-btn" onclick="execCmd('insertUnorderedList')"><i class="fas fa-list-ul"></i></button>
+                        <button class="editor-btn" onclick="execCmd('formatBlock', 'h3')"><i class="fas fa-heading"></i></button>
+                        <button class="editor-btn" onclick="triggerImageUpload()"><i class="fas fa-image"></i> Фото</button>
+                    </div>
+                    <div id="mechanics-text-editor" class="editor-content" contenteditable="true" style="min-height: 400px;"></div>
+                    <button class="btn-admin btn-approve" style="margin-top:10px; width: 100%; padding: 15px;" onclick="saveMechanics()">СОХРАНИТЬ МЕХАНИКИ</button>
+                </div>
+            </div>
+
+            <!-- Галерея -->
+            <div id="tab-gallery" class="tab-pane" style="display:none;">
+                <div class="section-title"><h2>Редактирование Галереи</h2></div>
+                <div class="card">
+                    <h3>Контент Галереи</h3>
+                    <div class="editor-toolbar">
+                        <button class="editor-btn" onclick="execCmd('bold')"><i class="fas fa-bold"></i></button>
+                        <button class="editor-btn" onclick="execCmd('italic')"><i class="fas fa-italic"></i></button>
+                        <button class="editor-btn" onclick="execCmd('underline')"><i class="fas fa-underline"></i></button>
+                        <button class="editor-btn" onclick="triggerImageUpload()"><i class="fas fa-image"></i> Фото</button>
+                    </div>
+                    <div id="gallery-text-editor" class="editor-content" contenteditable="true" style="min-height: 400px;"></div>
+                    <button class="btn-admin btn-approve" style="margin-top:10px; width: 100%; padding: 15px;" onclick="saveGallery()">СОХРАНИТЬ ГАЛЕРЕЮ</button>
+                </div>
+            </div>
+
+            <!-- Пользователи -->
+            <div id="tab-users" class="tab-pane" style="display:none;">
+                <div class="section-title"><h2>Управление пользователями</h2></div>
+                <table>
+                    <thead>
+                        <tr><th>SteamID64</th><th>Никнейм</th><th>Роль</th><th>Чеки</th><th>Действие</th></tr>
+                    </thead>                    <tbody id="users-body"></tbody>
+                </table>
+            </div>
+        </main>    </div>
+
+    <script>
+        const statusLabels = {'pending': 'Ожидает', 'interview': 'Собеседование', 'approved': 'Одобрено', 'rejected': 'Отклонено', 'retest': 'Ретест', 'deleted': 'Удалён'};
+        const roles = {
+            'dev': { title: 'Разработчик', class: 'role-dev', access: 'all' },
+            'creator': { title: 'Создатель', class: 'role-creator', access: 'all' },
+            'mod': { title: 'Модератор UCP', class: 'role-mod', access: ['requests', 'interviews', 'archive'] },
+            'user': { title: 'Пользователь', class: 'role-user', access: [] }
+        };
+
+        const navItems = {
+            'requests': '.nav-item-requests',
+            'interviews': '.nav-item-interviews',
+            'archive': '.nav-item-archive',
+            'whitelist': '.nav-item-whitelist',            'news': '.nav-item-news',
+            'edit-rules': '.nav-item-rules',
+            'quiz': '.nav-item-quiz',
+            'lore': '.nav-item-lore',
+            'donate': '.nav-item-donate',
+            'promo': '.nav-item-promo',
+            'mechanics': '.nav-item-mechanics',
+            'gallery': '.nav-item-gallery',
+            'users': '.nav-item-users'
+        };
+        function checkAccess() {
+            const mySteamID = '76561198398765153';
+            const users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            let myUser = users.find(u => u.steamid === mySteamID);
+            if (!myUser) {
+                myUser = { steamid: mySteamID, nickname: 'Admin', role: 'creator' };
+                users.push(myUser);
+                localStorage.setItem('site_users', JSON.stringify(users));
+            }
+            const roleData = roles[myUser.role] || roles['user'];
+            for (const [key, selector] of Object.entries(navItems)) {
+                const el = document.querySelector(selector);
+                if (el) el.style.display = (roleData.access === 'all' || roleData.access.includes(key)) ? 'block' : 'none';
+            }
+            return roleData;
+        }
+
+        function showTab(tabName) {
+            const roleData = checkAccess();
+            if (roleData.access !== 'all' && !roleData.access.includes(tabName)) {
+                const first = Object.keys(navItems).find(k => roleData.access.includes(k));
+                if (first) tabName = first; else return;
+            }
+            document.querySelectorAll('.tab-pane').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.admin-nav-list a').forEach(a => a.classList.remove('active'));
+            const targetTab = document.getElementById('tab-' + tabName);
+            const targetNav = document.getElementById('nav-' + tabName);
+            if (targetTab) targetTab.style.display = 'block';
+            if (targetNav) targetNav.classList.add('active');
+            localStorage.setItem('admin_active_tab', tabName);
+
+            if (tabName === 'requests') loadRequests();
+            if (tabName === 'interviews') loadInterviews();
+            if (tabName === 'archive') loadArchive();            if (tabName === 'whitelist') loadWhitelist();
+            if (tabName === 'news') loadNews();
+            if (tabName === 'edit-rules') loadRulesEditor();
+            if (tabName === 'quiz') loadQuizEditor();
+            if (tabName === 'lore') loadLoreEditor();
+            if (tabName === 'donate') loadDonateEditor();
+            if (tabName === 'promo') loadPromoEditor();
+            if (tabName === 'mechanics') loadMechanicsEditor();
+            if (tabName === 'gallery') loadGalleryEditor();
+            if (tabName === 'users') loadUsers();
+        }
+        function loadRequests() {
+            const body = document.getElementById('requests-body');
+            const apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            const users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            const pending = apps.filter(a => a.status === 'pending');
+            body.innerHTML = pending.length ? '' : '<tr><td colspan="6" style="text-align:center; padding:20px;">Нет заявок</td></tr>';
+            apps.forEach((app, i) => {
+                if (app.status !== 'pending') return;
+                const user = users.find(u => u.steamid === app.steamid);
+                const nick = app.userNickname || (user ? user.nickname : '---');
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${app.steamid}</td><td>${nick}</td><td><b>${app.charName}</b></td><td>${app.date}</td>
+                    <td><span class="badge badge-pending">Ожидает</span></td>
+                    <td><div style="display:flex; gap:5px;">
+                        <button class="btn-admin btn-view" onclick="viewAnswers(${i}, 'requests')">Ответы</button>
+                        <button class="btn-admin" style="background: #9b59b6;" onclick="inviteToInterview(${i})">Собеседование</button>
+                        <button class="btn-admin btn-approve" onclick="updateStatus(${i}, 'approved')">Одобрить</button>                        <button class="btn-admin btn-reject" onclick="updateStatus(${i}, 'rejected')">Отказ</button>
+                        <button class="btn-admin btn-retest" onclick="updateStatus(${i}, 'retest')">Ретест</button>
+                    </div></td>`;
+                body.appendChild(row);
+            });
+        }
+
+        function loadInterviews() {
+            const body = document.getElementById('interviews-body');
+            const apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            const users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            const interviews = apps.filter(a => a.status === 'interview');
+            body.innerHTML = interviews.length ? '' : '<tr><td colspan="5" style="text-align:center; padding:20px;">Нет активных собеседований</td></tr>';
+            apps.forEach((app, i) => {
+                if (app.status !== 'interview') return;
+                const user = users.find(u => u.steamid === app.steamid);
+                const nick = app.userNickname || (user ? user.nickname : '---');
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${app.steamid}</td><td>${nick}</td><td><b>${app.charName}</b></td><td>${app.date}</td>
+                    <td><div style="display:flex; gap:5px;">
+                        <button class="btn-admin btn-view" onclick="viewAnswers(${i}, 'requests')">Анкета</button>
+                        <button class="btn-admin btn-approve" onclick="updateStatus(${i}, 'approved')">Одобрить</button>
+                        <button class="btn-admin btn-retest" onclick="inviteToInterview(${i}, true)">Переназначить</button>
+                        <button class="btn-admin btn-reject" onclick="updateStatus(${i}, 'rejected')">Отказ</button>
+                    </div></td>`;
+                body.appendChild(row);
+            });
+        }
+
+        function inviteToInterview(i, isReschedule = false) {
+            let apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            const discordLink = 'https://discord.gg/aRmV8PpGs2';
+            const message = `Вы приглашены на собеседование в <a href="${discordLink}" target="_blank" style="color: #ffcc00; text-decoration: underline;">Discord</a>. Пожалуйста, зайдите в канал "Ожидание собеседования".`;
+            
+            apps[i].status = 'interview';
+            apps[i].adminComment = message;
+            apps[i].adminNickname = localStorage.getItem('user_nickname') || 'Admin';
+            
+            localStorage.setItem('ucp_applications', JSON.stringify(apps));
+            Notifications.success(isReschedule ? 'Собеседование переназначено' : 'Приглашение отправлено');
+            
+            if (document.getElementById('tab-requests').style.display !== 'none') loadRequests();
+            if (document.getElementById('tab-interviews').style.display !== 'none') loadInterviews();
+        }
+
+        function loadArchive() {
+            const body = document.getElementById('archive-body');
+            const search = document.getElementById('search-archive').value.toLowerCase();
+            let archive = JSON.parse(localStorage.getItem('ucp_archive') || '[]');
+            const users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            if (search) archive = archive.filter(a => a.steamid.includes(search));
+            body.innerHTML = archive.length ? '' : '<tr><td colspan="7" style="text-align:center; padding:20px;">Архив пуст</td></tr>';
+            archive.forEach((app, i) => {
+                const user = users.find(u => u.steamid === app.steamid);
+                const nick = app.userNickname || (user ? user.nickname : '---');
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${app.steamid}</td><td>${nick}</td><td><b>${app.charName}</b></td><td>${app.date}</td>
+                    <td><span class="badge badge-${app.status}">${statusLabels[app.status]}</span></td>
+                    <td>${app.adminNickname || 'Система'}</td>
+                    <td><button class="btn-admin btn-view" onclick="viewAnswers(${i}, 'archive')">Просмотр</button></td>`;
+                body.appendChild(row);
+            });
+        }
+
+        function loadWhitelist() {
+            const body = document.getElementById('whitelist-body');
+            const search = document.getElementById('search-whitelist').value.toLowerCase();
+            const apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            const users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            let approved = apps.filter(a => a.status === 'approved');
+            if (search) approved = approved.filter(a => a.steamid.includes(search));
+            body.innerHTML = approved.length ? '' : '<tr><td colspan="5" style="text-align:center; padding:20px;">WhiteList пуст</td></tr>';
+            approved.forEach(app => {
+                const mainIdx = apps.findIndex(a => a.id === app.id);
+                const user = users.find(u => u.steamid === app.steamid);
+                const nick = app.userNickname || (user ? user.nickname : '---');
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${app.steamid}</td><td>${nick}</td><td><b>${app.charName}</b></td>
+                    <td><span class="badge" style="background:#28a745">ОНЛАЙН</span></td>
+                    <td><div style="display:flex; gap:5px;">
+                        <button class="btn-admin btn-view" onclick="viewAnswers(${mainIdx}, 'requests')">Анкета</button>
+                        <button class="btn-admin btn-retest" onclick="whitelistAction(${mainIdx}, 'retest')">Ретест</button>
+                        <button class="btn-admin btn-reject" onclick="whitelistAction(${mainIdx}, 'deleted')">Удалить</button>
+                    </div></td>`;
+                body.appendChild(row);
+            });
+        }
+
+        function viewAnswers(i, type) {
+            const apps = JSON.parse(localStorage.getItem(type === 'requests' ? 'ucp_applications' : 'ucp_archive') || '[]');
+            const app = apps[i];
+            if (!app) return;
+            
+            let content = `
+                <div style="text-align:left; background:#111; color:#eee; padding:20px; border-radius:5px; border: 1px solid #333;">
+                    <div style="margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 4px;">
+                        <div style="font-size: 10px; text-transform: uppercase; color: var(--primary-color); font-weight: bold; margin-bottom: 5px;">Персонаж</div>
+                        <div style="font-size: 24px; font-family: 'Oswald', sans-serif; font-weight: bold; color: #fff;">${app.charName}</div>
+                        <div style="font-size: 14px; color: #888;">Возраст: <span style="color: #ccc;">${app.charAge}</span></div>
+                    </div>
+                    
+                    ${app.adminComment ? `
+                    <div style="margin-bottom: 20px; padding: 15px; background: rgba(0,0,0,0.3); border-left: 3px solid var(--primary-color); border-radius: 4px;">
+                        <div style="font-size: 10px; text-transform: uppercase; color: var(--primary-color); font-weight: bold; margin-bottom: 5px;">Комментарий админа (${app.adminNickname || 'Система'}):</div>
+                        <div style="font-size: 14px; color: #ccc;">${app.adminComment}</div>
+                    </div>
+                    ` : ''}
+                    
+                    <hr style="border: none; border-top: 1px solid #333; margin: 20px 0;">
+                    <div style="max-height: 300px; overflow-y: auto; padding-right: 10px;">
+            `;
+            
+            app.answers.forEach(a => {
+                if (a.id !== 'char-name' && a.id !== 'char-age') {
+                    content += `
+                        <div style="margin-bottom: 15px;">
+                            <div style="font-size: 11px; color: var(--primary-color); font-weight: bold; text-transform: uppercase; margin-bottom: 3px;">${a.question}</div>
+                            <div style="font-size: 14px; color: #ccc; line-height: 1.4;">${a.answer}</div>
+                        </div>
+                    `;
+                }
+            });
+            
+            content += `</div></div>`;
+            Notifications.alert('Просмотр анкеты', content);
+        }
+        function updateStatus(i, status) {
+            let apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            let archive = JSON.parse(localStorage.getItem('ucp_archive') || '[]');
+            const finalize = (comment) => {
+                apps[i].status = status;
+                apps[i].adminComment = comment;
+                apps[i].adminNickname = localStorage.getItem('user_nickname') || 'Admin';
+                
+                // Если одобрено, не удаляем из основного списка, а просто меняем статус
+                // Если отказ/ретест - можно оставить в основном списке или перенести в архив
+                if (status === 'approved' || status === 'rejected' || status === 'deleted') {
+                    archive.unshift({...apps[i]});
+                    localStorage.setItem('ucp_archive', JSON.stringify(archive));
+                }
+                
+                localStorage.setItem('ucp_applications', JSON.stringify(apps));
+                Notifications.success('Статус обновлен');
+                if (document.getElementById('tab-requests').style.display !== 'none') loadRequests();
+                if (document.getElementById('tab-interviews').style.display !== 'none') loadInterviews();
+                if (document.getElementById('tab-archive').style.display !== 'none') loadArchive();
+                if (document.getElementById('tab-whitelist').style.display !== 'none') loadWhitelist();
+            };
+            if (status === 'approved') finalize("Одобрено администратором! Вы внесены в Whitelist и можете начать игру на сервере.");
+            else Notifications.prompt('Причина', 'Укажите причину:', r => { if(r) finalize(r); });
+        }
+        function whitelistAction(idx, action) {
+            let apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            let archive = JSON.parse(localStorage.getItem('ucp_archive') || '[]');
+            Notifications.prompt('Причина', 'Укажите причину:', comment => {
+                if (!comment) return;
+                apps[idx].status = action === 'retest' ? 'retest' : 'deleted';
+                apps[idx].adminComment = comment;
+                apps[idx].adminNickname = localStorage.getItem('user_nickname') || 'Admin';
+                archive.unshift({...apps[idx]});
+                localStorage.setItem('ucp_archive', JSON.stringify(archive));
+                localStorage.setItem('ucp_applications', JSON.stringify(apps));
+                loadWhitelist();
+                Notifications.alert('Успех', 'Действие выполнено!');
+            });
+        }
+
+        function loadUsers() {
+            const body = document.getElementById('users-body');
+            const users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            body.innerHTML = '';
+            users.forEach((user, i) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${user.steamid}</td><td>${user.nickname}</td>
+                    <td><select class="user-role">
+                        <option value="user" ${user.role==='user'?'selected':''}>Юзер</option>
+                        <option value="mod" ${user.role==='mod'?'selected':''}>Мод</option>
+                        <option value="dev" ${user.role==='dev'?'selected':''}>Дев</option>
+                        <option value="creator" ${user.role==='creator'?'selected':''}>Создатель</option>
+                    </select></td>
+                    <td><input type="number" value="${user.balance||0}" class="user-balance" style="width:60px"></td>
+                    <td><button class="btn-admin btn-approve" onclick="saveUserChanges(${i}, this)">Сохранить</button></td>`;                body.appendChild(row);            });
+        }
+
+        function saveUserChanges(i, btn) {
+            const row = btn.closest('tr');
+            const role = row.querySelector('.user-role').value;
+            const balance = parseInt(row.querySelector('.user-balance').value) || 0;
+            
+            let users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            users[i].role = role;
+            users[i].balance = balance;
+            
+            localStorage.setItem('site_users', JSON.stringify(users));
+            Notifications.alert('Успех', 'Данные пользователя сохранены!');
+            checkAccess();
+        }        
+        function loadNews() {            const body = document.getElementById('news-body');
+            const news = JSON.parse(localStorage.getItem('site_news') || '[]');
+            body.innerHTML = news.map((n, i) => `<tr><td>${n.date}</td><td>${n.title}</td><td><button class="btn-admin btn-reject" onclick="deleteNews(${i})">Удалить</button></td></tr>`).join('');
+        }
+        function addNews() {
+            const t = document.getElementById('news-title').value;
+            const c = document.getElementById('news-text-editor').innerHTML;
+            if (!t || !c) return;
+            let news = JSON.parse(localStorage.getItem('site_news') || '[]');
+            news.unshift({date: new Date().toLocaleDateString(), title: t, text: c});
+            localStorage.setItem('site_news', JSON.stringify(news));
+            loadNews();
+        }
+        function deleteNews(i) { let news = JSON.parse(localStorage.getItem('site_news')); news.splice(i, 1); localStorage.setItem('site_news', JSON.stringify(news)); loadNews(); }
+
+        function loadRulesEditor() {
+            const container = document.getElementById('rules-categories-admin');
+            const rules = JSON.parse(localStorage.getItem('project_rules') || '[]');
+            container.innerHTML = '';
+            rules.forEach((cat, i) => {
+                const div = document.createElement('div');
+                div.className = 'card';
+                div.innerHTML = `
+                    <div style="display:flex; gap:10px; margin-bottom:10px;">
+                        <input type="text" class="cat-title" value="${cat.title}" placeholder="Название категории" style="flex:1">
+                        <button class="btn-admin btn-reject" onclick="this.parentElement.parentElement.remove()" style="min-width:auto; width:40px;"><i class="fas fa-trash"></i></button>
+                    </div>
+                    <textarea class="cat-content" style="height:150px;" placeholder="Содержимое (HTML разрешен)">${cat.content || ''}</textarea>
+                `;
+                container.appendChild(div);
+            });
+        }        function addRuleCategory() {
+            const container = document.getElementById('rules-categories-admin');
+            const div = document.createElement('div');
+            div.className = 'card';
+            div.innerHTML = `
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <input type="text" class="cat-title" placeholder="Название категории" style="flex:1">
+                    <button class="btn-admin btn-reject" onclick="this.parentElement.parentElement.remove()" style="min-width:auto; width:40px;"><i class="fas fa-trash"></i></button>
+                </div>
+                <textarea class="cat-content" style="height:150px;" placeholder="Содержимое (HTML разрешен)"></textarea>
+            `;
+            container.appendChild(div);
+        }
+        function saveAllRules() {
+            const cats = document.querySelectorAll('#rules-categories-admin .card');
+            const rules = [];
+            cats.forEach(cat => {
+                const title = cat.querySelector('.cat-title').value;
+                const content = cat.querySelector('.cat-content').value;
+                if (title) rules.push({ title, content });
+            });
+            localStorage.setItem('project_rules', JSON.stringify(rules));
+            Notifications.alert('Успех', 'Правила сохранены!');
+        }
+        function loadQuizEditor() {
+            const container = document.getElementById('quiz-questions-admin');
+            const config = JSON.parse(localStorage.getItem('ucp_quiz_config') || '{"sections":[]}');
+            container.innerHTML = '';
+            config.sections.forEach((sec, i) => {
+                addQuizSectionUI(sec);
+            });
+        }
+        function addQuizSection() {
+            addQuizSectionUI({ title: '', questions: [] });
+        }
+        function addQuizSectionUI(sec) {
+            const container = document.getElementById('quiz-questions-admin');
+            const div = document.createElement('div');
+            div.className = 'card quiz-section-card';
+            div.innerHTML = `
+                <div style="display:flex; gap:10px; margin-bottom:15px; border-bottom:1px solid #444; padding-bottom:10px;">
+                    <input type="text" class="sec-title" value="${sec.title}" placeholder="Название раздела" style="flex:1; font-weight:bold;">
+                    <button class="btn-admin btn-reject" onclick="this.parentElement.parentElement.remove()" style="min-width:auto; width:40px;"><i class="fas fa-trash"></i></button>
+                </div>
+                <div class="questions-list"></div>
+                <button class="btn-admin btn-view" onclick="addQuestionToSection(this)" style="margin-top:10px;">+ Добавить вопрос</button>
+            `;
+            const qList = div.querySelector('.questions-list');
+            sec.questions.forEach(q => addQuestionUI(qList, q));
+            container.appendChild(div);
+        }
+        function addQuestionToSection(btn) {
+            addQuestionUI(btn.previousElementSibling, { label: '', type: 'text', id: '', placeholder: '', required: true });
+        }
+        function addQuestionUI(container, q) {
+            const div = document.createElement('div');
+            div.className = 'quiz-question-item';
+            div.style = 'background:rgba(255,255,255,0.05); padding:10px; margin-bottom:10px; border-radius:4px; position:relative;';
+            div.innerHTML = `
+                <button class="btn-admin btn-reject" onclick="this.parentElement.remove()" style="position:absolute; top:5px; right:5px; min-width:auto; width:25px; height:25px; padding:0;"><i class="fas fa-times"></i></button>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:5px;">
+                    <input type="text" class="q-label" value="${q.label}" placeholder="Текст вопроса">
+                    <select class="q-type" onchange="toggleOptions(this)">
+                        <option value="text" ${q.type==='text'?'selected':''}>Текст</option>
+                        <option value="select" ${q.type==='select'?'selected':''}>Выбор</option>
+                    </select>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                    <input type="text" class="q-id" value="${q.id||''}" placeholder="ID (напр. char-name)">
+                    <input type="text" class="q-placeholder" value="${q.placeholder||''}" placeholder="Плейсхолдер">
+                </div>
+                <div class="q-options-area" style="display:${q.type==='select'?'block':'none'}; margin-top:10px;">
+                    <textarea class="q-options" placeholder="Опции (каждая с новой строки)">${q.options?q.options.map(o=>o.text).join('\n'):''}</textarea>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+        function toggleOptions(sel) {
+            sel.parentElement.parentElement.querySelector('.q-options-area').style.display = sel.value === 'select' ? 'block' : 'none';
+        }
+        function saveQuizQuestions() {
+            const sections = [];
+            document.querySelectorAll('.quiz-section-card').forEach(secEl => {
+                const title = secEl.querySelector('.sec-title').value;
+                const questions = [];
+                secEl.querySelectorAll('.quiz-question-item').forEach(qEl => {
+                    const label = qEl.querySelector('.q-label').value;
+                    const type = qEl.querySelector('.q-type').value;
+                    const id = qEl.querySelector('.q-id').value;
+                    const placeholder = qEl.querySelector('.q-placeholder').value;
+                    const q = { label, type, id, placeholder, required: true };
+                    if (type === 'select') {
+                        q.options = qEl.querySelector('.q-options').value.split('\n').filter(t=>t.trim()).map(t=>({text:t, value:t}));
+                    }
+                    if (label) questions.push(q);
+                });
+                if (title) sections.push({ title, questions });
+            });
+            localStorage.setItem('ucp_quiz_config', JSON.stringify({ sections }));
+            Notifications.alert('Успех', 'Вопросы сохранены!');
+        }        function loadLoreEditor() { document.getElementById('lore-text-editor').innerHTML = localStorage.getItem('project_lore') || ''; }
+        function saveLore() { localStorage.setItem('project_lore', document.getElementById('lore-text-editor').innerHTML); Notifications.alert('Успех', 'Сохранено'); }
+        function loadDonateEditor() { document.getElementById('donate-text-editor').innerHTML = localStorage.getItem('project_donate') || ''; }
+        function saveDonate() { localStorage.setItem('project_donate', document.getElementById('donate-text-editor').innerHTML); Notifications.alert('Успех', 'Сохранено'); }
+        function loadPromoEditor() { document.getElementById('promo-text-editor').innerHTML = localStorage.getItem('project_promo') || ''; }
+        function savePromo() { localStorage.setItem('project_promo', document.getElementById('promo-text-editor').innerHTML); Notifications.alert('Успех', 'Сохранено'); }
+        function loadMechanicsEditor() { document.getElementById('mechanics-text-editor').innerHTML = localStorage.getItem('project_mechanics') || ''; }
+        function saveMechanics() { localStorage.setItem('project_mechanics', document.getElementById('mechanics-text-editor').innerHTML); Notifications.alert('Успех', 'Сохранено'); }
+        function loadGalleryEditor() { document.getElementById('gallery-text-editor').innerHTML = localStorage.getItem('project_gallery') || ''; }
+        function saveGallery() { localStorage.setItem('project_gallery', document.getElementById('gallery-text-editor').innerHTML); Notifications.alert('Успех', 'Сохранено'); }
+        
+        function loadWheelPrizesEditor() {
+            const prizes = JSON.parse(localStorage.getItem('wheel_prizes') || '[{"text":"5 🎟️","value":5},{"text":"10 🎟️","value":10},{"text":"0 🎟️","value":0},{"text":"20 🎟️","value":20},{"text":"5 🎟️","value":5},{"text":"0 🎟️","value":0}]');
+            const list = document.getElementById('wheel-prizes-list');
+            list.innerHTML = '';
+            prizes.forEach((p, i) => {
+                addWheelPrizeRow(p.text, p.value);
+            });
+            document.getElementById('wheel-prizes-json').value = JSON.stringify(prizes, null, 4);
+        }
+
+        function addWheelPrizeRow(text = '', value = 0) {
+            const list = document.getElementById('wheel-prizes-list');
+            const div = document.createElement('div');
+            div.className = 'prize-row';
+            div.style = 'display: grid; grid-template-columns: 1fr 100px 50px; gap: 10px; align-items: center; background: rgba(0,0,0,0.05); padding: 10px; border-radius: 5px;';
+            div.innerHTML = `
+                <input type="text" class="prize-text" value="${text}" placeholder="Название (напр. 5 🎟️)" style="margin:0">
+                <input type="number" class="prize-value" value="${value}" placeholder="Значение" style="margin:0">
+                <button class="btn-admin btn-reject" onclick="this.parentElement.remove()" style="margin:0; min-width: auto; width: 100%;"><i class="fas fa-trash"></i></button>
+            `;
+            list.appendChild(div);
+        }
+
+        function addWheelPrize() {
+            addWheelPrizeRow('', 0);
+        }
+
+        function saveWheelPrizes() {
+            const rows = document.querySelectorAll('.prize-row');
+            const prizes = [];
+            rows.forEach(row => {
+                const text = row.querySelector('.prize-text').value;
+                const value = parseInt(row.querySelector('.prize-value').value) || 0;
+                if (text) prizes.push({ text, value });
+            });
+            
+            if (prizes.length < 2) {
+                return Notifications.alert('Ошибка', 'Нужно минимум 2 приза!');
+            }
+
+            localStorage.setItem('wheel_prizes', JSON.stringify(prizes));
+            document.getElementById('wheel-prizes-json').value = JSON.stringify(prizes, null, 4);
+            Notifications.alert('Успех', 'Призы сохранены!');
+        }
+
+        function importWheelJSON() {
+            try {
+                const prizes = JSON.parse(document.getElementById('wheel-prizes-json').value);
+                localStorage.setItem('wheel_prizes', JSON.stringify(prizes));
+                loadWheelPrizesEditor();
+                Notifications.alert('Успех', 'Импортировано!');
+            } catch(e) {
+                Notifications.alert('Ошибка', 'Неверный формат JSON!');
+            }
+        }
+        function execCmd(c, v=null) { document.execCommand(c, false, v); }
+        function triggerImageUpload() { document.getElementById('editor-image-input').click(); }
+        function handleImageUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => { document.execCommand('insertHTML', false, `<img src="${ev.target.result}">`); };
+            reader.readAsDataURL(file);
+        }
+
+        function applyTheme() {
+            const theme = localStorage.getItem('site_theme') || 'light';
+            document.body.classList.toggle('dark-theme', theme === 'dark');
+        }
+
+        window.onload = function() {
+            applyTheme();
+            checkAccess();
+            const active = localStorage.getItem('admin_active_tab') || 'requests';
+            setTimeout(() => showTab(active), 100);
+        };
+    </script>
+</body>
+</html>

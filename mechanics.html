@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - Механики</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        .mechanics-content { padding: 120px 0; min-height: 80vh; }
+        .content-box { background: #1a1a1a; padding: 40px; border-radius: 5px; border-left: 4px solid var(--primary-color); }
+        .content-box h3 { color: var(--primary-color); font-family: var(--font-heading); margin-bottom: 20px; font-size: 28px; }
+        .content-box p { margin-bottom: 15px; color: #ccc; }
+        .content-box img { max-width: 100%; height: auto; margin: 20px 0; border: 1px solid #333; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">LAST ROAD</div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="rules.html">Правила</a></li>
+                <li><a href="lore.html">ЛОР</a></li>
+                <li><a href="gallery.html">Галерея</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="mechanics-content">
+        <div class="container">
+            <h2>Игровые Механики</h2>
+            <div id="mechanics-display" class="content-box">
+                <!-- Контент загружается из localStorage -->
+            </div>
+        </div>
+    </section>
+
+    <script>
+        window.onload = function() {
+            const content = localStorage.getItem('project_mechanics') || '<h3>Механики в разработке</h3><p>Администрация скоро добавит описание игровых механик.</p>';
+            document.getElementById('mechanics-display').innerHTML = content;
+        };
+    </script>
+</body>
+</html>

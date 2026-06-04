@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - Личный кабинет</title>
+    <script>
+        (function() {
+            const theme = localStorage.getItem('site_theme');
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark-theme');
+            }
+        })();
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="js/notifications.js"></script>
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #f4f4f4; color: #000; margin: 0; padding: 0; transition: background 0.3s, color 0.3s; }
+        
+        /* Темная тема */
+        :root.dark-theme body, body.dark-theme { background-color: #121212; color: #e0e0e0; }
+        .dark-theme .ucp-main, .dark-theme .ucp-sidebar { background: #1e1e1e; border-color: #333; }
+        .dark-theme .section-title { border-bottom-color: #333; color: var(--primary-color); }
+        .dark-theme .info-item { border-bottom-color: #333; }
+        .dark-theme .info-item-value { color: #fff; }
+        .dark-theme .alert-box { background: #2c2c2c; border-left-color: var(--primary-color); color: #ccc; }
+        .dark-theme .comment-box { background: #252525; border-color: #333; border-left-color: var(--primary-color); }
+        .dark-theme .comment-text { color: #fff; }
+        .dark-theme .char-card { background: #252525; border-color: #333; }
+        .dark-theme .card { background: #252525 !important; border-color: #333 !important; }
+        .dark-theme .info-box-link { background: #252525 !important; border-color: #333 !important; color: #fff !important; }
+        .dark-theme .info-box-link strong { color: var(--primary-color) !important; }
+        .dark-theme .info-box-link span { color: #aaa !important; }
+        .dark-theme input, .dark-theme select, .dark-theme textarea { background: #2c2c2c; border-color: #444; color: #fff; }        
+        /* Верхняя панель */
+        .ucp-header {
+            background: #000; color: #fff; padding: 15px 0; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .header-container {
+            max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .ucp-header h1 {
+            font-family: 'Oswald', sans-serif; margin: 0; font-size: 24px; letter-spacing: 1px; color: var(--primary-color);
+        }
+
+        .main-container {
+            max-width: 1200px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 300px 1fr; gap: 30px;
+        }
+
+        /* Сайдбар */
+        .ucp-sidebar { background: #fff; border: 1px solid #ddd; height: fit-content; padding: 0; }
+        .profile-card {
+            background: #1a1a1a; color: #fff; padding: 25px; text-align: center; border-bottom: 4px solid var(--primary-color);
+        }
+        .status-label { font-size: 10px; text-transform: uppercase; color: #999; margin-bottom: 5px; }
+        .status-value { font-size: 16px; font-weight: bold; padding: 4px 12px; display: inline-block; margin-top: 5px; }
+        .sidebar-info { padding: 20px; }
+        .info-item { margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 8px; }
+        .info-item-label { font-size: 11px; color: #888; text-transform: uppercase; }
+        .info-item-value { font-weight: bold; font-size: 14px; word-break: break-all; }
+        .sidebar-actions { padding: 0 20px 20px; }
+        .btn-ucp {
+            display: block; width: 100%; padding: 12px; background: #000; color: #fff; text-decoration: none;
+            text-align: center; font-weight: bold; text-transform: uppercase; font-size: 12px; margin-bottom: 10px;
+            border: none; cursor: pointer; transition: 0.2s;
+        }
+        .btn-ucp:hover { background: #333; }
+        .btn-admin-link { background: #dc3545; }
+        .btn-admin-link:hover { background: #c82333; }
+
+        /* Основной контент */
+        .ucp-main { background: #fff; border: 1px solid #ddd; padding: 30px; min-height: 600px; }
+        .section-title {
+            font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 22px; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 25px;
+        }
+        .alert-box { background: #fff3cd; border-left: 4px solid #ffcc00; padding: 20px; margin-bottom: 30px; font-size: 14px; line-height: 1.5; }
+        .comment-box { background: #f8f9fa; border: 1px solid #eee; border-left: 4px solid #000; padding: 20px; margin-bottom: 30px; }
+        .comment-title { font-size: 11px; text-transform: uppercase; color: #777; margin-bottom: 10px; }
+        .comment-text { font-weight: bold; font-size: 15px; color: #333; }
+        .char-card { border: 1px solid #eee; padding: 20px; background: #fafafa; display: flex; align-items: center; gap: 20px; }
+        .char-icon {
+            width: 50px; height: 50px; background: #000; color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-size: 24px; font-family: 'Oswald', sans-serif;
+        }
+        .role-badge { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 10px; font-weight: bold; text-transform: uppercase; margin-left: 8px; border: 1px solid transparent; }
+        .role-badge-dev, .role-badge-creator { color: #ff4444; border-color: #ff4444; background: rgba(255, 68, 68, 0.1); }
+        .role-badge-mod { color: #28a745; border-color: #28a745; background: rgba(40, 167, 69, 0.1); }
+        .role-badge-user { color: #888; border-color: #888; background: rgba(136, 136, 136, 0.1); }
+
+        /* Игры */
+        .games-modal, .wheel-modal, .snorator-modal {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 9000;
+            backdrop-filter: blur(5px);
+        }
+        .games-container, .wheel-container, .snorator-container {
+            background: #1a1a1a; padding: 30px; border-radius: 10px; text-align: center; position: relative;
+            border-top: 4px solid var(--primary-color); color: #fff;
+        }
+        .games-container { max-width: 400px; width: 90%; }
+        .games-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-top: 20px; }
+
+        /* Колесо */
+        .wheel-container { max-width: 500px; width: 90%; }
+        .wheel-canvas-container { position: relative; margin: 20px auto; width: 300px; height: 300px; }
+        #wheel-canvas { border-radius: 50%; border: 5px solid #333; }
+        .wheel-pointer {
+            position: absolute; top: -10px; left: 50%; transform: translateX(-50%);
+            width: 0; height: 0; border-left: 15px solid transparent; border-right: 15px solid transparent;
+            border-top: 25px solid var(--primary-color); z-index: 10;
+        }
+        .wheel-spins { font-size: 24px; font-weight: bold; color: var(--primary-color); margin: 10px 0; }
+
+        /* Сновиратор */
+        .snorator-container { max-width: 1000px; width: 95%; padding: 20px; }
+        .snorator-game-area {
+            height: 450px; position: relative; overflow: hidden; border: 1px solid #222; margin-bottom: 20px; border-radius: 4px;
+            background: #000; box-shadow: inset 0 0 100px rgba(0,0,0,0.9);
+        }
+        .snorator-bg {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: url('img/snovirator-svalka.png') no-repeat center center / cover;
+            filter: blur(4px); z-index: 0; opacity: 0.6;
+        }
+        #snorator-canvas { position: absolute; top: 0; left: 0; z-index: 2; pointer-events: none; width: 1000px; height: 450px; }
+        .snorator-multiplier {
+            position: absolute; top: 40%; left: 50%; transform: translate(-50%, -50%);
+            font-family: 'Oswald', sans-serif; font-size: 82px; color: #fff; z-index: 10;
+            text-shadow: 0 0 30px rgba(0,0,0,0.8), 0 0 15px rgba(255,153,0,0.4); pointer-events: none;
+        }
+        .snorator-snork {
+            position: absolute; bottom: 20px; left: 50px; width: 80px; height: 80px;
+            background: url('img/snovirator-snork.png') no-repeat center/contain;
+            transition: transform 0.1s linear; z-index: 5; filter: drop-shadow(0 0 5px rgba(0,0,0,0.5));
+        }
+        .snorator-stalker {
+            position: absolute; bottom: 10px; right: 10px; width: 160px; height: 160px;
+            background: url('img/snovirator-stalker.png') no-repeat center/contain;
+            z-index: 4; opacity: 1; filter: drop-shadow(0 0 15px rgba(0,0,0,0.7));
+        }
+        .snorator-controls { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; }
+        .snorator-history { display: flex; gap: 5px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; }
+        .history-item { padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; background: #222; color: var(--primary-color); border: 1px solid #333; }
+        .snorator-status { position: absolute; top: 10px; left: 10px; font-size: 12px; text-transform: uppercase; font-weight: bold; color: #aaa; z-index: 10; }
+    </style>
+</head>
+<body>
+    <div class="ucp-header">
+        <div class="header-container">
+            <h1>LAST ROAD UCP</h1>
+            <a href="#" onclick="logout()" style="color: #fff; text-decoration: none; font-size: 13px; font-weight: bold; text-transform: uppercase;">Выйти</a>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <aside class="ucp-sidebar">
+            <div class="profile-card">
+                <div class="status-label">Статус доступа</div>
+                <div class="status-value" id="whitelist-status" style="background: #666;">НЕТ ЗАЯВКИ</div>
+            </div>
+            <div class="sidebar-info">
+                <div class="info-item">
+                    <div class="info-item-label">Внеигровое имя</div>
+                    <div class="info-item-value" style="display: flex; align-items: center;">
+                        <span id="sidebar-nickname">Не указано</span>
+                        <span id="sidebar-role" class="role-badge role-badge-user">Пользователь</span>
+                    </div>
+                </div>
+                <div class="info-item"><div class="info-item-label">SteamID64</div><div class="info-item-value">76561198398765153</div></div>
+                <div class="info-item"><div class="info-item-label">Активный персонаж</div><div class="info-item-value" id="sidebar-char-name">Не зарегистрирован</div></div>
+                <div class="info-item"><div class="info-item-label">Баланс (Чеки)</div><div class="info-item-value" id="sidebar-balance">0 🎟️</div></div>
+            </div>
+            <div class="sidebar-actions">
+                <div id="admin-section" style="display: none;"><a href="admin.html" class="btn-ucp btn-admin-link">Админ-панель</a></div>
+                <div id="quiz-btn-container"><a href="quiz.html" class="btn-ucp" id="btn-start-quiz">Пройти UCP тест</a></div>
+                <!-- 
+                <button onclick="openGamesModal()" class="btn-ucp" style="background: var(--primary-color); color: #000; display: flex; justify-content: center; align-items: center; gap: 10px;">
+                    <i class="fas fa-gamepad"></i> Игры
+                </button>
+                -->
+                <button onclick="openSettings()" class="btn-ucp" style="background: #eee; color: #000; border: 1px solid #ddd;">Настройки</button>
+            </div>
+        </aside>
+
+        <main class="ucp-main">
+            <div id="settings-section" style="display: none;">
+                <h2 class="section-title">Настройки профиля</h2>
+                <div class="card" style="padding: 20px; background: #f9f9f9; border: 1px solid #eee;">
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; font-size: 12px; text-transform: uppercase; color: #666; margin-bottom: 5px;">Никнейм</label>
+                        <input type="text" id="input-nickname" style="width: 100%; padding: 10px; border: 1px solid #ccc;">
+                    </div>
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; font-size: 12px; text-transform: uppercase; color: #666; margin-bottom: 5px;">Тема</label>
+                        <select id="input-theme" style="width: 100%; padding: 10px; border: 1px solid #ccc;"><option value="light">Светлая</option><option value="dark">Темная</option></select>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <button onclick="saveSettings()" class="btn-ucp" style="background: #28a745; margin: 0;">Сохранить</button>
+                        <button onclick="closeSettings()" class="btn-ucp" style="background: #666; margin: 0;">Отмена</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="ucp-content">
+                <div id="admin-comment-box" class="comment-box" style="display: none;">
+                    <div class="comment-title">Сообщение от администрации</div>
+                    <div id="admin-comment-text" class="comment-text"></div>
+                </div>
+                <div id="welcome-section">
+                    <h2 class="section-title">Добро пожаловать в Зону</h2>
+                    <div class="alert-box">
+                        <strong>Внимание, сталкер!</strong> Для получения доступа к серверу тебе необходимо пройти проверку знаний правил (UCP тест). После того как администрация одобрит твою квенту, твой SteamID будет автоматически внесен в WhiteList.
+                    </div>
+                </div>
+                <h2 class="section-title">Твои персонажи</h2>
+                <div id="char-container"><p id="no-chars" style="color: #999; font-style: italic;">У тебя пока нет одобренных персонажей. Пройди тест, чтобы создать первого.</p></div>
+                
+                <div style="margin-top: 50px;">
+                    <h2 class="section-title">Полезная информация</h2>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                        <a href="rules.html" class="info-box-link" style="display: block; padding: 20px; border: 1px solid #eee; text-decoration: none; color: #000; background: #fafafa;">
+                            <strong style="display: block; margin-bottom: 5px;">Правила проекта</strong>
+                            <span style="font-size: 12px; color: #666;">Обязательно к прочтению перед тестом.</span>
+                        </a>
+                        <a href="https://discord.gg/aRmV8PpGs2" target="_blank" class="info-box-link" style="display: block; padding: 20px; border: 1px solid #eee; text-decoration: none; color: #000; background: #fafafa;">
+                            <strong style="display: block; margin-bottom: 5px;">Discord сообщество</strong>
+                            <span style="font-size: 12px; color: #666;">Общение, новости и поддержка.</span>
+                        </a>
+                    </div>
+                </div>            </div>
+        </main>
+    </div>
+
+    <!-- Модалки -->
+    <div id="games-modal" class="games-modal">
+        <div class="games-container">
+            <button onclick="closeGamesModal()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; color: #fff; font-size: 24px; cursor: pointer;">&times;</button>
+            <h2 style="font-family: 'Oswald', sans-serif; color: var(--primary-color); text-transform: uppercase;">Игры</h2>
+            <div class="games-grid">
+                <button onclick="openWheel(); closeGamesModal();" class="btn-ucp" style="background: #222;"><i class="fas fa-dharmachakra"></i> Колесо удачи</button>
+                <button onclick="openSnorator(); closeGamesModal();" class="btn-ucp" style="background: #222;"><i class="fas fa-brain"></i> Сновиратор</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="wheel-modal" class="wheel-modal">
+        <div class="wheel-container">
+            <button onclick="closeWheel()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; color: #fff; font-size: 24px; cursor: pointer;">&times;</button>
+            <h2 style="font-family: 'Oswald', sans-serif; color: var(--primary-color); text-transform: uppercase;">Колесо удачи</h2>
+            <div class="wheel-canvas-container"><div class="wheel-pointer"></div><canvas id="wheel-canvas" width="300" height="300"></canvas></div>
+            <div class="wheel-info"><div>Доступно прокрутов:</div><div id="wheel-spins-count" class="wheel-spins">0</div><button onclick="spinWheel()" class="btn-ucp" style="background: var(--primary-color); color: #000;">КРУТИТЬ</button></div>
+        </div>
+    </div>
+
+    <div id="snorator-modal" class="snorator-modal">
+        <div class="snorator-container">
+            <button onclick="closeSnorator()" style="position: absolute; top: 10px; right: 10px; background: none; border: none; color: #fff; font-size: 24px; cursor: pointer;">&times;</button>
+            <h2 style="font-family: 'Oswald', sans-serif; color: var(--primary-color); text-transform: uppercase;">Сновиратор</h2>
+            <div class="snorator-history" id="snorator-history"></div>
+            <div class="snorator-game-area">
+                <div class="snorator-bg"></div>
+                <div class="snorator-status" id="snorator-status">Ожидание ставки...</div>
+                <div class="snorator-multiplier" id="snorator-mult">1.00x</div>
+                <div class="snorator-snork" id="snorator-snork"></div>
+                <div class="snorator-stalker"></div>
+                <canvas id="snorator-canvas"></canvas>
+            </div>
+            <div class="snorator-controls">
+                <div class="card" style="background: #1a1a1a; padding: 15px; border: 1px solid #222;">
+                    <label style="font-size: 10px; color: #888;">СТАВКА</label>
+                    <input type="number" id="snorator-bet" value="10" style="width: 100%; background: #000; color: #fff; border: 1px solid #333; padding: 8px; margin: 5px 0;">
+                    <button id="snorator-btn-bet" onclick="snoratorPlaceBet()" class="btn-ucp" style="background: var(--primary-color); color: #000; margin: 0;">ПОСТАВИТЬ</button>
+                </div>
+                <div class="card" style="background: #1a1a1a; padding: 15px; border: 1px solid #222;">
+                    <label style="font-size: 10px; color: #888;">АВТО-ВЫВОД</label>
+                    <input type="number" id="snorator-auto" value="2.0" step="0.1" style="width: 100%; background: #000; color: #fff; border: 1px solid #333; padding: 8px; margin: 5px 0;">
+                </div>
+                <div class="card" style="background: #1a1a1a; padding: 15px; border: 1px solid #222; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 10px; color: #888;">БАЛАНС</div>
+                    <div id="snorator-balance" style="font-size: 20px; font-weight: bold;">0 🎟️</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function logout() { localStorage.removeItem('isLoggedIn'); window.location.href = 'index.html'; }
+        function openSettings() { document.getElementById('ucp-content').style.display = 'none'; document.getElementById('settings-section').style.display = 'block'; }
+        function closeSettings() { document.getElementById('ucp-content').style.display = 'block'; document.getElementById('settings-section').style.display = 'none'; }
+        function openGamesModal() { document.getElementById('games-modal').style.display = 'flex'; }
+        function closeGamesModal() { document.getElementById('games-modal').style.display = 'none'; }
+        
+        function saveSettings() {
+            const nick = document.getElementById('input-nickname').value.trim();
+            const theme = document.getElementById('input-theme').value;
+            if (nick) {
+                localStorage.setItem('user_nickname', nick);
+                localStorage.setItem('site_theme', theme);
+                applyTheme(); updateNicknameDisplay(); closeSettings();
+                Notifications.alert('Успех', 'Настройки сохранены!');
+            }
+        }
+
+        function applyTheme() {
+            const theme = localStorage.getItem('site_theme') || 'light';
+            document.documentElement.classList.toggle('dark-theme', theme === 'dark');
+            document.body.classList.toggle('dark-theme', theme === 'dark');
+        }
+
+        function updateNicknameDisplay() {
+            document.getElementById('sidebar-nickname').innerText = localStorage.getItem('user_nickname') || 'Не указано';
+        }
+
+        // Колесо
+        let isSpinning = false;
+        function openWheel() { document.getElementById('wheel-modal').style.display = 'flex'; updateWheelUI(); drawWheel(); }
+        function closeWheel() { if (!isSpinning) document.getElementById('wheel-modal').style.display = 'none'; }
+        function updateWheelUI() {
+            const users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            const me = users.find(u => u.steamid === '76561198398765153');
+            document.getElementById('wheel-spins-count').innerText = me ? (me.spins || 0) : 0;
+        }
+        function drawWheel() {
+            const canvas = document.getElementById('wheel-canvas');
+            const ctx = canvas.getContext('2d');
+            const prizes = JSON.parse(localStorage.getItem('wheel_prizes') || '[{"text":"5 🎟️","value":5},{"text":"10 🎟️","value":10},{"text":"0 🎟️","value":0},{"text":"20 🎟️","value":20}]');
+            const arc = Math.PI * 2 / prizes.length;
+            ctx.clearRect(0, 0, 300, 300);
+            prizes.forEach((p, i) => {
+                const angle = i * arc - Math.PI/2 - arc/2;
+                ctx.fillStyle = i % 2 === 0 ? '#222' : '#333';
+                ctx.beginPath(); ctx.moveTo(150, 150); ctx.arc(150, 150, 145, angle, angle + arc); ctx.fill();
+                ctx.save(); ctx.fillStyle = "#fff"; ctx.translate(150 + Math.cos(angle + arc/2) * 100, 150 + Math.sin(angle + arc/2) * 100);
+                ctx.rotate(angle + arc/2 + Math.PI/2); ctx.font = "bold 12px Roboto"; ctx.fillText(p.text, -ctx.measureText(p.text).width/2, 0); ctx.restore();
+            });
+        }
+        function spinWheel() {
+            if (isSpinning) return;
+            const steamid = '76561198398765153';
+            let users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            let meIdx = users.findIndex(u => u.steamid === steamid);
+            if (meIdx === -1 || !users[meIdx].spins) return Notifications.alert('Ошибка', 'Нет прокрутов!');
+            isSpinning = true; users[meIdx].spins--; localStorage.setItem('site_users', JSON.stringify(users)); updateWheelUI();
+            const canvas = document.getElementById('wheel-canvas');
+            const randomSpin = Math.floor(Math.random() * 360) + 3600;
+            canvas.style.transition = 'transform 4s cubic-bezier(0.15, 0, 0.15, 1)';
+            canvas.style.transform = `rotate(${randomSpin}deg)`;
+            setTimeout(() => {
+                isSpinning = false;
+                const prizes = JSON.parse(localStorage.getItem('wheel_prizes') || '[{"text":"5 🎟️","value":5},{"text":"10 🎟️","value":10},{"text":"0 🎟️","value":0},{"text":"20 🎟️","value":20}]');
+                const prizeIdx = Math.floor(((360 - (randomSpin % 360) + (360/prizes.length)/2) % 360) / (360/prizes.length)) % prizes.length;
+                users = JSON.parse(localStorage.getItem('site_users') || '[]');
+                meIdx = users.findIndex(u => u.steamid === steamid);
+                users[meIdx].balance = (users[meIdx].balance || 0) + prizes[prizeIdx].value;
+                localStorage.setItem('site_users', JSON.stringify(users));
+                Notifications.alert('Ура!', `Выиграно: ${prizes[prizeIdx].text}`);
+                loadUserData();
+            }, 4000);
+        }
+
+        // Сновиратор
+        let snoratorState = 'waiting', snoratorMult = 1.0, snoratorTimer = null, snoratorBet = 0, snoratorAutoX = 0, snoratorHistory = [];
+        function openSnorator() { document.getElementById('snorator-modal').style.display = 'flex'; updateSnoratorBalance(); drawSnoratorGraph(0); }
+        function closeSnorator() { if (snoratorState !== 'running') document.getElementById('snorator-modal').style.display = 'none'; }
+        function updateSnoratorBalance() {
+            const users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            const me = users.find(u => u.steamid === '76561198398765153');
+            document.getElementById('snorator-balance').innerText = (me ? (me.balance || 0) : 0) + ' 🎟️';
+        }
+        function snoratorPlaceBet() {
+            if (snoratorState === 'crashed') { resetSnoratorUI(); return; }
+            if (snoratorState === 'running') { snoratorCashout(); return; }
+            const bet = parseInt(document.getElementById('snorator-bet').value);
+            const autoX = parseFloat(document.getElementById('snorator-auto').value) || 0;
+            if (isNaN(bet) || bet <= 0) return;
+            let users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            let meIdx = users.findIndex(u => u.steamid === '76561198398765153');
+            if (meIdx === -1 || (users[meIdx].balance || 0) < bet) return Notifications.alert('Ошибка', 'Мало чеков!');
+            users[meIdx].balance -= bet; localStorage.setItem('site_users', JSON.stringify(users));
+            snoratorBet = bet; snoratorAutoX = autoX; startSnoratorGame(); updateSnoratorBalance(); loadUserData();
+        }
+        function startSnoratorGame() {
+            snoratorState = 'running'; snoratorMult = 1.0;
+            document.getElementById('snorator-status').innerText = 'Снорк в прыжке!';
+            document.getElementById('snorator-btn-bet').innerText = 'ЗАБРАТЬ';
+            document.getElementById('snorator-btn-bet').style.background = '#28a745';
+            const crashPoint = 0.99 / (1 - Math.random()) * 1.01;
+            const startTime = Date.now();
+            snoratorTimer = setInterval(() => {
+                const elapsed = (Date.now() - startTime) / 1000;
+                snoratorMult = Math.pow(Math.E, 0.06 * elapsed);
+                document.getElementById('snorator-mult').innerText = snoratorMult.toFixed(2) + 'x';
+                drawSnoratorGraph(elapsed);
+                if (snoratorAutoX > 1 && snoratorMult >= snoratorAutoX) snoratorCashout();
+                if (snoratorMult >= crashPoint) snoratorCrash();
+            }, 50);
+        }
+        function snoratorCashout() {
+            if (snoratorState !== 'running') return;
+            clearInterval(snoratorTimer); snoratorState = 'waiting';
+            const win = Math.floor(snoratorBet * snoratorMult);
+            let users = JSON.parse(localStorage.getItem('site_users') || '[]');
+            let meIdx = users.findIndex(u => u.steamid === '76561198398765153');
+            users[meIdx].balance += win; localStorage.setItem('site_users', JSON.stringify(users));
+            Notifications.alert('Победа!', `Забрали ${win} 🎟️`);
+            snoratorHistory.unshift(snoratorMult.toFixed(2));
+            document.getElementById('snorator-history').innerHTML = snoratorHistory.slice(0,10).map(h => `<div class="history-item">${h}x</div>`).join('');
+            document.getElementById('snorator-status').innerText = 'ВЫИГРЫШ ЗАБРАН!';
+            document.getElementById('snorator-btn-bet').innerText = 'НОВАЯ ИГРА';
+            document.getElementById('snorator-btn-bet').style.background = '#666';
+            updateSnoratorBalance(); loadUserData();
+        }
+        function snoratorCrash() {
+            clearInterval(snoratorTimer); snoratorState = 'crashed';
+            document.getElementById('snorator-status').innerText = 'СНОРК ПОДБИТ!';
+            document.getElementById('snorator-mult').style.color = '#ff4444';
+            snoratorHistory.unshift(snoratorMult.toFixed(2));
+            document.getElementById('snorator-history').innerHTML = snoratorHistory.slice(0,10).map(h => `<div class="history-item">${h}x</div>`).join('');
+            document.getElementById('snorator-btn-bet').innerText = 'НОВАЯ ИГРА';
+            document.getElementById('snorator-btn-bet').style.background = '#666';
+        }
+        function resetSnoratorUI() {
+            snoratorState = 'waiting'; document.getElementById('snorator-status').innerText = 'Ожидание ставки...';
+            document.getElementById('snorator-mult').style.color = '#fff'; document.getElementById('snorator-mult').innerText = '1.00x';
+            document.getElementById('snorator-btn-bet').innerText = 'ПОСТАВИТЬ'; document.getElementById('snorator-btn-bet').style.background = 'var(--primary-color)';
+            drawSnoratorGraph(0);
+        }
+        function drawSnoratorGraph(time) {
+            const canvas = document.getElementById('snorator-canvas');
+            const ctx = canvas.getContext('2d');
+            const snork = document.getElementById('snorator-snork');
+            if (canvas.width !== 1000) { canvas.width = 1000; canvas.height = 450; }
+            ctx.clearRect(0, 0, 1000, 450);
+            if (time === 0) { snork.style.transform = `translate(0, 0)`; return; }
+            const x = Math.min(time * 60, 900), y = 450 - Math.min(Math.pow(time, 1.6) * 12, 400);
+            ctx.beginPath(); ctx.strokeStyle = 'rgba(255, 153, 0, 1)'; ctx.lineWidth = 6; ctx.shadowBlur = 25; ctx.shadowColor = 'rgba(255, 153, 0, 0.8)';
+            ctx.moveTo(50, 430);
+            for(let t=0; t<=time; t+=0.05) {
+                const tx = Math.min(t * 60, 900), ty = 450 - Math.min(Math.pow(t, 1.6) * 12, 400);
+                ctx.lineTo(50 + tx, ty - 20);
+            }
+            ctx.stroke(); ctx.shadowBlur = 0; ctx.lineTo(50 + x, 430); ctx.lineTo(50, 430); ctx.fillStyle = 'rgba(255, 153, 0, 0.15)'; ctx.fill();
+            snork.style.transform = `translate(${x}px, ${-(450-y)}px)`;
+        }
+
+        function saveSettings() {
+            const nickname = document.getElementById('input-nickname').value;
+            const theme = document.getElementById('input-theme').value;
+            
+            if (nickname) {
+                localStorage.setItem('user_nickname', nickname);
+                updateNicknameDisplay();
+            }
+            
+            localStorage.setItem('site_theme', theme);
+            applyTheme();
+            
+            Notifications.success('Настройки сохранены');
+            closeSettings();
+        }
+
+        function applyTheme() {
+            const theme = localStorage.getItem('site_theme') || 'light';
+            const html = document.documentElement;
+            const themeSelect = document.getElementById('input-theme');
+            
+            if (theme === 'dark') {
+                html.classList.add('dark-theme');
+            } else {
+                html.classList.remove('dark-theme');
+            }
+            
+            if (themeSelect) themeSelect.value = theme;
+        }
+
+        function updateNicknameDisplay() {
+            const nickname = localStorage.getItem('user_nickname') || 'bennet';
+            const display = document.getElementById('sidebar-nickname');
+            const input = document.getElementById('input-nickname');
+            if (display) display.innerText = nickname;
+            if (input) input.value = nickname;
+        }
+
+        function openSettings() {
+            document.getElementById('ucp-content').style.display = 'none';
+            document.getElementById('settings-section').style.display = 'block';
+            applyTheme(); // Обновляем значение в селекте
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-section').style.display = 'none';
+            document.getElementById('ucp-content').style.display = 'block';
+        }
+
+        function logout() {
+            window.location.href = '/logout';
+        }
+
+        async function loadUserData() {
+            try {
+                const userRes = await fetch('/api/user');
+                if (!userRes.ok) {
+                    window.location.href = 'index.html';
+                    return;
+                }
+                const myUser = await userRes.json();
+                const steamid = myUser.steamid;
+
+                const roles = { 
+                    'dev': { title: 'Разработчик', class: 'role-badge-dev', hasAdmin: true }, 
+                    'creator': { title: 'Создатель', class: 'role-badge-creator', hasAdmin: true }, 
+                    'mod': { title: 'Модератор', class: 'role-badge-mod', hasAdmin: true }, 
+                    'user': { title: 'Пользователь', class: 'role-badge-user', hasAdmin: false } 
+                };
+                
+                const roleData = roles[myUser.role] || roles['user'];
+                const roleBadge = document.getElementById('sidebar-role');
+                if (roleBadge) {
+                    roleBadge.innerText = roleData.title; 
+                    roleBadge.className = 'role-badge ' + roleData.class;
+                }
+                
+                document.getElementById('sidebar-balance').innerText = (myUser.balance || 0) + ' 🎟️';
+                document.getElementById('admin-section').style.display = roleData.hasAdmin ? 'block' : 'none';
+                document.getElementById('sidebar-nickname').innerText = myUser.nickname;
+                
+                // Загрузка заявки с сервера
+                const appRes = await fetch('/api/my-application');
+                const userApp = appRes.ok ? await appRes.json() : null;
+                
+                const statusLabels = { 'pending': 'ОЖИДАЕТ ПРОВЕРКИ', 'interview': 'СОБЕСЕДОВАНИЕ', 'approved': 'ОДОБРЕНО', 'rejected': 'ОТКЛОНЁН', 'deleted': 'УДАЛЁН', 'retest': 'РЕТЕСТ' };
+                const statusColors = { 'pending': '#ffcc00', 'interview': '#9b59b6', 'approved': '#28a745', 'rejected': '#dc3545', 'deleted': '#dc3545', 'retest': '#fd7e14' };
+                
+                if (userApp) {
+                    const statusEl = document.getElementById('whitelist-status');
+                    statusEl.innerText = statusLabels[userApp.status] || userApp.status.toUpperCase();
+                    statusEl.style.background = statusColors[userApp.status] || '#666';
+                    
+                    if (userApp.status === 'pending' || userApp.status === 'approved' || userApp.status === 'interview') {
+                        document.getElementById('welcome-section').style.display = 'none';
+                    } else {
+                        document.getElementById('welcome-section').style.display = 'block';
+                    }
+
+                    if (userApp.adminComment) {
+                        document.getElementById('admin-comment-box').style.display = 'block';
+                        document.getElementById('admin-comment-text').innerHTML = userApp.adminComment;
+                        
+                        // Скрываем комментарий через 5 минут (300000 мс)
+                        setTimeout(() => {
+                            const commentBox = document.getElementById('admin-comment-box');
+                            if (commentBox) {
+                                commentBox.style.transition = 'opacity 1s ease-out';
+                                commentBox.style.opacity = '0';
+                                setTimeout(() => commentBox.style.display = 'none', 1000);
+                            }
+                        }, 300000);
+                    }
+
+                    if (userApp.status === 'approved') {
+                        document.getElementById('quiz-btn-container').style.display = 'none';
+                        document.getElementById('char-container').innerHTML = `<div class="char-card"><div class="char-icon">${userApp.charName[0]}</div><div><div style="font-weight: bold; font-size: 18px;">${userApp.charName}</div><div style="font-size: 12px; color: #666;">Вы внесены в Whitelist и можете начать игру на сервере.</div></div></div>`;
+                        document.getElementById('sidebar-char-name').innerText = userApp.charName;
+                    }
+                }
+            } catch (err) {
+                console.error('Error loading user data:', err);
+                window.location.href = 'index.html';
+            }
+        }
+
+        function logout() {
+            window.location.href = '/logout';
+        }
+
+        window.onload = function() { applyTheme(); updateNicknameDisplay(); loadUserData(); };    </script>
+</body>
+</html>

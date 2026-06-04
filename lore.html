@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - ЛОР Проекта</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0a0a0a; color: #fff; font-family: 'Roboto', sans-serif; scroll-behavior: smooth; }
+        .lore-wrapper { max-width: 1000px; margin: 100px auto 50px; padding: 0 20px; }
+        
+        .lore-header { 
+            text-align: center; 
+            padding: 120px 20px; 
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.8)), 
+                        url('img/hero-bg.jpg') no-repeat center center/cover;
+            border-bottom: 4px solid var(--primary-color);
+            margin-bottom: 40px;
+        }
+        .lore-header h1 { font-family: 'Oswald', sans-serif; font-size: 72px; color: var(--primary-color); text-transform: uppercase; margin: 0; letter-spacing: 2px; }
+        .lore-header p { font-size: 18px; color: #fff; margin-top: 10px; text-transform: uppercase; letter-spacing: 1px; }
+
+        .lore-content { 
+            background: #111; 
+            border: 1px solid #222; 
+            padding: 80px 50px; 
+            margin-bottom: 40px;
+            line-height: 1.8;
+            font-size: 16px;
+            color: #eee;
+            text-align: center;
+        }
+        
+        .lore-content h3 { 
+            font-family: 'Oswald', sans-serif; 
+            font-size: 36px; 
+            color: var(--primary-color); 
+            margin: 0 auto 20px;
+            text-transform: uppercase; 
+            display: inline-block;
+            position: relative;
+            padding: 0 30px;
+        }
+
+        .lore-content h3::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 5px;
+            height: 40px;
+            background: var(--primary-color);
+        }
+        .lore-content p { margin-bottom: 20px; }
+        
+        .lore-content ul { margin-bottom: 20px; padding-left: 20px; }
+        .lore-content li { margin-bottom: 10px; color: #ddd; }
+
+        .important-note { background: rgba(255, 204, 0, 0.05); border-left: 4px solid var(--primary-color); padding: 25px; margin: 30px 0; color: #fff; }
+
+        @media (max-width: 768px) {
+            .lore-header h1 { font-size: 36px; }
+            .lore-content { padding: 30px 20px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">LAST ROAD</div>
+            <ul class="nav-menu" style="position: absolute; left: 50%; transform: translateX(-50%); margin: 0;">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="rules.html">Правила</a></li>
+                <li><a href="lore.html" style="color: var(--primary-color);">ЛОР</a></li>
+                <li><a href="#" onclick="showForumInfo(event)">Форум</a></li>
+            </ul>        </nav>
+    </header>    <div class="lore-wrapper">
+        <div class="lore-header">
+            <h1>ИСТОРИЯ МИРА</h1>
+            <p>Last Road Role Play — Хроники Зоны Отчуждения</p>
+        </div>
+
+        <main class="lore-content lore-text" id="lore-display">
+            <!-- Контент подгрузится из localStorage -->
+            <div class="important-note">Загрузка истории...</div>
+        </main>    </div>
+
+    <!-- Модальное окно Форума -->
+    <div id="forumModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeForumModal()">&times;</span>
+            <h2><i class="fas fa-tools"></i> ФОРУМ В РАЗРАБОТКЕ</h2>
+            <div class="modal-text">
+                <p>Сталкер, наши техники сейчас активно работают над созданием защищенного канала связи.</p>
+                
+                <div class="work-animation">
+                    <i class="fas fa-hammer hammer"></i>
+                </div>
+
+                <p>Совсем скоро здесь появится полноценный <b>Форум Last Road</b>, где ты сможешь обсуждать последние новости Зоны, торговать хабаром и искать напарников для рейдов.</p>
+                <p>Мы настраиваем шифрование и проверяем базу данных на наличие "жучков". Потерпи еще немного!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeForumModal()">Принято, жду связи!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showForumInfo(event) {
+            if (event) event.preventDefault();
+            const modal = document.getElementById('forumModal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeForumModal() {
+            const modal = document.getElementById('forumModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+    </script>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Last Road. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        window.onload = function() {
+            const lore = localStorage.getItem('project_lore');
+            const display = document.getElementById('lore-display');
+            
+            if (lore && lore.trim() !== '' && lore !== '<br>') {
+                display.innerHTML = lore;
+            } else {
+                display.innerHTML = `
+                    <div style="position: relative; display: inline-block;">
+                        <h3>ИСТОРИЯ ЕЩЕ НЕ НАПИСАНА</h3>
+                    </div>
+                    <p>Администрация скоро добавит описание мира.</p>
+                `;
+            }
+        };
+    </script></body>
+</html>

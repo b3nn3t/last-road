@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Профиль пользователя - Last Road</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: #888; }
+        .profile-container { max-width: 1000px; margin: 100px auto 50px; padding: 0 20px; }
+        .profile-header { background: #1a1a1a; border: 1px solid #222; border-radius: 4px; overflow: hidden; position: relative; margin-bottom: 20px; }
+        .profile-banner { height: 250px; background: #222; background-size: cover; background-position: center; border-bottom: 1px solid #333; }
+        .profile-info-bar { padding: 20px 40px 20px 220px; position: relative; min-height: 100px; }
+        .profile-avatar-large { position: absolute; left: 40px; top: -80px; width: 150px; height: 150px; background: #111; border: 5px solid #1a1a1a; border-radius: 4px; object-fit: cover; }
+        .profile-name { font-family: 'Oswald', sans-serif; font-size: 32px; color: #fff; margin: 0; text-transform: uppercase; }
+        
+        .user-badge { display: inline-block; padding: 2px 12px; border-radius: 50px; font-size: 11px; font-weight: bold; text-transform: uppercase; margin-top: 8px; font-family: 'Roboto', sans-serif; border: 1px solid rgba(255,255,255,0.1); margin-right: 5px; }
+        .badge-developer { background: rgba(139, 0, 0, 0.3); color: #8b0000; border-color: rgba(139, 0, 0, 0.5); }
+        .name-developer { color: #8b0000 !important; text-shadow: 0 0 10px rgba(139, 0, 0, 0.3); }
+        .badge-creator { background: rgba(255, 0, 0, 0.2); color: #ff0000; border-color: rgba(255, 0, 0, 0.4); }
+        .name-creator { color: #ff0000 !important; text-shadow: 0 0 10px rgba(255, 0, 0, 0.4); }
+        .badge-admin { background: rgba(0, 255, 0, 0.15); color: #00ff00; border-color: rgba(0, 255, 0, 0.3); }
+        .name-admin { color: #00ff00 !important; text-shadow: 0 0 10px rgba(0, 255, 0, 0.3); }
+        .badge-sr-curator { background: rgba(0, 0, 255, 0.2); color: #3366ff; border-color: rgba(51, 102, 255, 0.4); }
+        .name-sr-curator { color: #3366ff !important; text-shadow: 0 0 10px rgba(51, 102, 255, 0.3); }
+        .badge-curator { background: rgba(0, 255, 255, 0.15); color: #00ffff; border-color: rgba(0, 255, 255, 0.3); }
+        .name-curator { color: #00ffff !important; text-shadow: 0 0 10px rgba(0, 255, 255, 0.3); }
+
+        .profile-content { display: grid; grid-template-columns: 300px 1fr; gap: 20px; }
+        .profile-sidebar-block { background: #1a1a1a; border: 1px solid #222; padding: 20px; border-radius: 4px; margin-bottom: 20px; }
+        .profile-sidebar-block h3 { font-family: 'Oswald', sans-serif; font-size: 14px; color: #888; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px solid #222; padding-bottom: 8px; }
+        .info-row { display: flex; justify-content: space-between; margin-bottom: 10px; font-size: 13px; }
+        .info-label { color: #555; }
+        .info-value { color: #aaa; }
+        .profile-main { background: #1a1a1a; border: 1px solid #222; padding: 30px; border-radius: 4px; }
+        
+        .profile-btn { background: #222; color: #fff; border: 1px solid #333; padding: 8px 15px; font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 12px; cursor: pointer; transition: 0.2s; margin-right: 10px; margin-top: 5px; }
+        .profile-btn:hover { background: var(--primary-color); color: #000; }
+        
+        .modal { display:none; position: fixed; z-index: 3000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); align-items: center; justify-content: center; }
+        .modal-content { background: #1a1a1a; padding: 30px; border-radius: 4px; border: 1px solid #333; width: 600px; max-height: 80vh; overflow-y: auto; }
+        .profile-input { width: 100%; padding: 10px; background: #000; border: 1px solid #333; color: #fff; margin-bottom: 15px; font-size: 13px; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo"><a href="index.html" style="color: var(--primary-color); text-decoration: none;">LAST ROAD</a></div>
+            <ul class="nav-menu">
+                <li><a href="forum.html">Назад на форум</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="profile-container">
+        <div class="profile-header">
+            <div id="profile-banner" class="profile-banner"></div>
+            <div class="profile-info-bar">
+                <img id="profile-avatar" src="https://via.placeholder.com/150" class="profile-avatar-large">
+                <h1 id="profile-display-name" class="profile-name">Загрузка...</h1>
+                <div id="profile-role-container"></div>
+                <div id="profile-actions" style="margin-top: 15px; display: none;">
+                    <button class="profile-btn" id="admin-roles-btn" style="display:none; background: #800;" onclick="openRolesManager()">Выдача роли</button>
+                    <button class="profile-btn" id="admin-create-role-btn" style="display:none; background: #b8860b;" onclick="openCreateRoleModal()">Роли</button>
+                    <input type="file" id="avatar-input" style="display: none;" accept="image/*" onchange="handleFileUpload(this, 'avatar')">
+                    <input type="file" id="banner-input" style="display: none;" accept="image/*" onchange="handleFileUpload(this, 'banner')">
+                    <button class="profile-btn" onclick="document.getElementById('avatar-input').click()">Изменить аватар</button>
+                    <button class="profile-btn" onclick="document.getElementById('banner-input').click()">Изменить баннер</button>
+                </div>
+            </div>
+        </div>
+        <div class="profile-content">
+            <aside><div class="profile-sidebar-block"><h3>Информация</h3><div class="info-row"><span class="info-label">Регистрация:</span><span id="profile-reg-date" class="info-value">-</span></div><div class="info-row"><span class="info-label">Сообщения:</span><span class="info-value">0</span></div></div></aside>
+            <main><div class="profile-main"><h3>ПОСЛЕДНЯЯ АКТИВНОСТЬ</h3><p style="color: #444; font-style: italic;">Пользователь пока не проявлял активности на форуме.</p></div></main>
+        </div>
+    </div>
+
+    <div id="roles-modal" class="modal"><div class="modal-content"><h3 style="color: #fff; font-family: 'Oswald'; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px;">УПРАВЛЕНИЕ РОЛЯМИ</h3><div id="roles-user-list"></div><button class="profile-btn" style="width: 100%;" onclick="closeRolesManager()">Закрыть</button></div></div>
+    <div id="create-role-modal" class="modal"><div class="modal-content" style="width: 500px;"><h3 style="color: #fff; font-family: 'Oswald'; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px;">УПРАВЛЕНИЕ РОЛЯМИ</h3><div style="margin-bottom: 25px; padding-bottom: 20px; border-bottom: 1px solid #222;"><h4 style="color: #aaa; font-size: 12px; margin-bottom: 10px; text-transform: uppercase;">Создать новую роль</h4><input type="text" id="new-role-name" class="profile-input" placeholder="Название роли"><input type="color" id="new-role-color" style="width: 100%; height: 35px; background: #000; border: 1px solid #333; cursor: pointer; margin-bottom: 10px;"><button class="profile-btn" style="width: 100%; background: #b8860b; color: #fff;" onclick="saveNewRole()">Создать роль</button></div><h4 style="color: #aaa; font-size: 12px; margin-bottom: 10px; text-transform: uppercase;">Существующие кастомные роли</h4><div id="custom-roles-list" style="max-height: 200px; overflow-y: auto;"></div><button class="profile-btn" style="width: 100%; margin-top: 20px;" onclick="closeCreateRoleModal()">Закрыть</button></div></div>
+
+    <script src="js/notifications.js"></script>
+    <script>
+        window.onload = function() { loadProfile(); };
+        function getRoles(u) { return u.roles || (u.role ? [u.role] : []); }
+        function loadProfile() {
+            const viewing = localStorage.getItem('viewing_profile');
+            let users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+            let logged = JSON.parse(localStorage.getItem('forum_logged_user'));
+            let custom = JSON.parse(localStorage.getItem('forum_custom_roles') || '[]');
+            if (!viewing) { window.location.href = 'forum.html'; return; }
+            let user = users.find(u => u.username.toLowerCase() === viewing.toLowerCase());
+            if (viewing.toLowerCase() === 'bennet') {
+                if (!user) { user = { username: viewing, password: '123', regDate: new Date().toLocaleDateString(), avatar: '', banner: '', roles: ['developer'] }; users.push(user); localStorage.setItem('forum_users', JSON.stringify(users)); }
+                else if (!getRoles(user).includes('developer')) { user.roles = [...getRoles(user), 'developer']; localStorage.setItem('forum_users', JSON.stringify(users)); }
+            }
+            if (user) {
+                document.getElementById('profile-display-name').innerText = user.username;
+                document.getElementById('profile-reg-date').innerText = user.regDate || '-';
+                document.getElementById('profile-avatar').src = user.avatar || 'https://via.placeholder.com/150';
+                const roles = getRoles(user);
+                const container = document.getElementById('profile-role-container');
+                const nameEl = document.getElementById('profile-display-name');
+                container.innerHTML = ''; nameEl.className = 'profile-name'; nameEl.style.color = ''; nameEl.style.textShadow = '';
+                if (roles.includes('developer')) nameEl.classList.add('name-developer');
+                else if (roles.includes('creator')) nameEl.classList.add('name-creator');
+                else if (roles.includes('admin')) nameEl.classList.add('name-admin');
+                else if (roles.includes('sr-curator')) nameEl.classList.add('name-sr-curator');
+                else if (roles.includes('curator')) nameEl.classList.add('name-curator');
+                else { const cr = custom.find(r => roles.includes(r.id)); if (cr) { nameEl.style.color = cr.color; nameEl.style.textShadow = `0 0 10px ${cr.color}66`; } }
+                if (roles.length === 0) container.innerHTML = '<div style="font-size:14px; color:var(--primary-color); margin-top:5px;">Пользователь</div>';
+                else roles.forEach(r => {
+                    let bName = r === 'developer' ? 'Разработчик' : r === 'creator' ? 'Создатель' : r === 'admin' ? 'Администратор' : r === 'sr-curator' ? 'Старший куратор' : r === 'curator' ? 'Куратор' : '';
+                    if (bName) container.innerHTML += `<span class="user-badge badge-${r}">${bName}</span>`;
+                    else { const cr = custom.find(c => c.id === r); if (cr) container.innerHTML += `<span class="user-badge" style="background:${cr.color}33; color:${cr.color}; border-color:${cr.color}66;">${cr.name}</span>`; }
+                });
+                if (user.banner) document.getElementById('profile-banner').style.backgroundImage = `url('${user.banner}')`;
+                else document.getElementById('profile-banner').style.background = '#222';
+                if (logged && logged.username.toLowerCase() === user.username.toLowerCase()) {
+                    document.getElementById('profile-actions').style.display = 'block';
+                    const myR = getRoles(logged); if (myR.includes('developer') || myR.includes('creator')) { document.getElementById('admin-roles-btn').style.display = 'inline-block'; document.getElementById('admin-create-role-btn').style.display = 'inline-block'; }
+                }
+            }
+        }
+        function openCreateRoleModal() { renderCustomRolesList(); document.getElementById('create-role-modal').style.display = 'flex'; }
+        function closeCreateRoleModal() { document.getElementById('create-role-modal').style.display = 'none'; }
+        function renderCustomRolesList() {
+            const custom = JSON.parse(localStorage.getItem('forum_custom_roles') || '[]');
+            const list = document.getElementById('custom-roles-list'); list.innerHTML = '';
+            if (custom.length === 0) { list.innerHTML = '<p style="font-size:11px; font-style:italic;">Нет ролей.</p>'; return; }
+            custom.forEach(r => {
+                const div = document.createElement('div'); div.style = 'display:flex; justify-content:space-between; align-items:center; padding:8px; background:#111; margin-bottom:5px; border-radius:4px;';
+                div.innerHTML = `<span style="color:${r.color}; font-weight:bold; font-size:12px;">${r.name}</span><button class="profile-btn" style="margin:0; padding:2px 8px; background:#800; font-size:10px;" onclick="deleteCustomRole('${r.id}', this.parentElement)">Удалить</button>`;
+                list.appendChild(div);
+            });
+        }
+        function saveNewRole() {
+            const name = document.getElementById('new-role-name').value.trim();
+            const color = document.getElementById('new-role-color').value;
+            if (!name) return;
+            let custom = JSON.parse(localStorage.getItem('forum_custom_roles') || '[]');
+            if (custom.some(r => r.name.toLowerCase() === name.toLowerCase())) return Notifications.alert('Ошибка', 'Уже есть!');
+            custom.push({ id: 'custom_' + Date.now(), name: name, color: color });
+            localStorage.setItem('forum_custom_roles', JSON.stringify(custom));
+            document.getElementById('new-role-name').value = '';
+            renderCustomRolesList(); loadProfile(); Notifications.success('Успех', 'Создано!');
+        }
+        function deleteCustomRole(id, el) {
+            el.style.transition = '0.3s'; el.style.opacity = '0'; el.style.transform = 'translateX(20px)';
+            setTimeout(() => {
+                let custom = JSON.parse(localStorage.getItem('forum_custom_roles') || '[]');
+                let users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+                custom = custom.filter(r => r.id !== id); localStorage.setItem('forum_custom_roles', JSON.stringify(custom));
+                users.forEach(u => { if (u.roles) u.roles = u.roles.filter(r => r !== id); }); localStorage.setItem('forum_users', JSON.stringify(users));
+                let logged = JSON.parse(localStorage.getItem('forum_logged_user'));
+                if (logged && logged.roles) { logged.roles = logged.roles.filter(r => r !== id); localStorage.setItem('forum_logged_user', JSON.stringify(logged)); }
+                renderCustomRolesList(); loadProfile(); Notifications.info('Инфо', 'Удалено');
+            }, 300);
+        }
+        function openRolesManager() {
+            const users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+            const custom = JSON.parse(localStorage.getItem('forum_custom_roles') || '[]');
+            const list = document.getElementById('roles-user-list'); list.innerHTML = '';
+            users.forEach((u, i) => {
+                const r = getRoles(u);
+                const div = document.createElement('div'); div.style = 'padding:15px; border-bottom:1px solid #222;';
+                let h = `<label style="font-size:11px;"><input type="checkbox" class="role-cb-${i}" value="developer" ${r.includes('developer')?'checked':''}> Разраб</label>
+                         <label style="font-size:11px;"><input type="checkbox" class="role-cb-${i}" value="creator" ${r.includes('creator')?'checked':''}> Создатель</label>
+                         <label style="font-size:11px;"><input type="checkbox" class="role-cb-${i}" value="admin" ${r.includes('admin')?'checked':''}> Админ</label>
+                         <label style="font-size:11px;"><input type="checkbox" class="role-cb-${i}" value="sr-curator" ${r.includes('sr-curator')?'checked':''}> Ст.Куратор</label>
+                         <label style="font-size:11px;"><input type="checkbox" class="role-cb-${i}" value="curator" ${r.includes('curator')?'checked':''}> Куратор</label>`;
+                custom.forEach(c => { h += `<label style="font-size:11px;"><input type="checkbox" class="role-cb-${i}" value="${c.id}" ${r.includes(c.id)?'checked':''}> ${c.name}</label>`; });
+                div.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;"><span style="font-weight:bold; color:#fff;">${u.username}</span><button class="profile-btn" style="margin:0; padding:5px 10px;" onclick="updateUserRoles(${i})">ОК</button></div><div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;">${h}</div>`;
+                list.appendChild(div);
+            });
+            document.getElementById('roles-modal').style.display = 'flex';
+        }
+        function closeRolesManager() { document.getElementById('roles-modal').style.display = 'none'; }
+        function updateUserRoles(i) {
+            const users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+            const cbs = document.querySelectorAll(`.role-cb-${i}`);
+            const nr = []; cbs.forEach(cb => { if (cb.checked) nr.push(cb.value); });
+            users[i].roles = nr; localStorage.setItem('forum_users', JSON.stringify(users));
+            let logged = JSON.parse(localStorage.getItem('forum_logged_user'));
+            if (logged && logged.username.toLowerCase() === users[i].username.toLowerCase()) { logged.roles = nr; localStorage.setItem('forum_logged_user', JSON.stringify(logged)); }
+            Notifications.success('Успех', 'Обновлено!'); loadProfile();
+        }
+        function handleFileUpload(input, type) {
+            const file = input.files[0]; if (!file || file.size > 2 * 1024 * 1024) return;
+            const reader = new FileReader(); reader.onload = function(e) {
+                let users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+                let logged = JSON.parse(localStorage.getItem('forum_logged_user'));
+                const idx = users.findIndex(u => u.username.toLowerCase() === logged.username.toLowerCase());
+                if (idx !== -1) {
+                    if (type === 'avatar') users[idx].avatar = e.target.result; else users[idx].banner = e.target.result;
+                    localStorage.setItem('forum_users', JSON.stringify(users)); localStorage.setItem('forum_logged_user', JSON.stringify(users[idx]));
+                    loadProfile(); Notifications.success('Успех', 'Обновлено!');
+                }
+            }; reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>

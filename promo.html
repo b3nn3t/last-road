@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - Акции</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .promo-content {
+            padding: 150px 0 100px;
+            min-height: 60vh;
+            color: #fff;
+        }
+        .promo-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--primary-color);
+            box-shadow: 0 0 30px rgba(255, 153, 0, 0.1);
+        }
+        .promo-container h2 {
+            font-family: 'Oswald', sans-serif;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            margin-bottom: 30px;
+            border-bottom: 1px solid rgba(255, 153, 0, 0.3);
+            padding-bottom: 15px;
+        }
+        .promo-text {
+            line-height: 1.8;
+            font-size: 18px;
+        }
+        .promo-text h3 { color: var(--primary-color); margin-top: 25px; }
+        .promo-text ul { margin-left: 20px; margin-bottom: 20px; }
+        .promo-text li { margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">LAST ROAD</div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="rules.html">Правила</a></li>
+                <li><a href="lore.html">ЛОР</a></li>
+                <li><a href="gallery.html">Галерея</a></li>
+                <li><a href="donate.html">Донат</a></li>
+                <li><a href="#" onclick="showForumInfo(event)">Форум</a></li>
+            </ul>            <div class="auth-buttons">
+            </div>
+        </nav>
+    </header>
+
+    <section class="promo-content">
+        <div class="container">
+            <div class="promo-container">
+                <h2>Действующие акции</h2>
+                <div id="promo-display" class="promo-text">
+                    <!-- Контент загружается из localStorage -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Last Road. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <!-- Модальное окно Форума -->
+    <div id="forumModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeForumModal()">&times;</span>
+            <h2><i class="fas fa-tools"></i> ФОРУМ В РАЗРАБОТКЕ</h2>
+            <div class="modal-text">
+                <p>Сталкер, наши техники сейчас активно работают над созданием защищенного канала связи.</p>
+                
+                <div class="work-animation">
+                    <i class="fas fa-hammer hammer"></i>
+                </div>
+
+                <p>Совсем скоро здесь появится полноценный <b>Форум Last Road</b>, где ты сможешь обсуждать последние новости Зоны, торговать хабаром и искать напарников для рейдов.</p>
+                <p>Мы настраиваем шифрование и проверяем базу данных на наличие "жучков". Потерпи еще немного!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeForumModal()">Принято, жду связи!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showForumInfo(event) {
+            if (event) event.preventDefault();
+            const modal = document.getElementById('forumModal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeForumModal() {
+            const modal = document.getElementById('forumModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        window.onload = function() {            const promo = localStorage.getItem('project_promo') || '<h3>Акций пока нет</h3><p>Следите за новостями проекта!</p>';
+            document.getElementById('promo-display').innerHTML = promo;
+        };
+    </script>
+</body>
+</html>

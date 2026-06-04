@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Донат - Last Road</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0a0a0a; color: #fff; font-family: 'Roboto', sans-serif; }
+        .donate-wrapper { max-width: 1000px; margin: 100px auto 50px; padding: 0 20px; }
+        
+        .donate-header { 
+            text-align: center; 
+            padding: 80px 20px; 
+            background: linear-gradient(rgba(0,0,0,0.8), rgba(0,0,0,0.9)), url('img/hero-bg.jpg') no-repeat center center/cover;
+            border-bottom: 4px solid var(--primary-color);
+            margin-bottom: 40px;
+        }
+        .donate-header h1 { font-family: 'Oswald', sans-serif; font-size: 56px; color: var(--primary-color); text-transform: uppercase; margin: 0; }
+
+        .donate-content { 
+            background: #111; 
+            border: 1px solid #222; 
+            padding: 50px; 
+            min-height: 300px;
+        }
+        
+        .donate-content h3 { color: var(--primary-color); font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 24px; margin-bottom: 20px; }
+        .donate-content p { line-height: 1.8; color: #ccc; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">LAST ROAD</div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="rules.html">Правила</a></li>
+                <li><a href="lore.html">ЛОР</a></li>
+                <li><a href="donate.html" style="color: var(--primary-color);">Донат</a></li>
+                <li><a href="#" onclick="showForumInfo(event)">Форум</a></li>
+            </ul>        </nav>
+    </header>
+
+    <div class="donate-wrapper">
+        <div class="donate-header">
+            <h1>ПОДДЕРЖКА ПРОЕКТА</h1>
+        </div>
+        <main class="donate-content donate-text" id="donate-display">
+            <!-- Контент из localStorage -->
+        </main>
+        <div class="donate-legal" style="margin-top: 30px; padding: 25px; background: rgba(255,255,255,0.03); border: 1px solid #222; font-size: 13px; color: #777; line-height: 1.6;">
+            <h4 style="color: #999; text-transform: uppercase; margin-bottom: 10px; font-size: 14px;">Публичная оферта и правовая информация</h4>
+            <p>Все платежи, совершаемые на данном ресурсе, являются добровольными пожертвованиями (Donation) на развитие игрового проекта Last Road. Совершая пожертвование, вы подтверждаете, что являетесь дееспособным гражданином, действуете по собственной воле и не принуждаетесь к совершению данного действия.</p>
+            <p style="margin-top: 10px;">Средства, переданные в качестве пожертвования, направляются на оплату хостинга, разработку модификаций и поддержание работоспособности сервера. Пожертвование является безвозмездным и не подразумевает под собой приобретение товаров или услуг в юридическом смысле. Администрация проекта в качестве благодарности может предоставить внутриигровые бонусы, которые не имеют реальной денежной стоимости и не подлежат возврату или обмену на реальные деньги.</p>
+            <p style="margin-top: 10px;">Согласно действующему законодательству, добровольное пожертвование не является коммерческой сделкой и не попадает под закон о защите прав потребителей в части возврата средств. Совершая транзакцию, вы соглашаетесь с данными условиями и отказываетесь от любых претензий к администрации проекта.</p>
+        </div>
+    </div>
+    <!-- Модальное окно Форума -->
+    <div id="forumModal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeForumModal()">&times;</span>
+            <h2><i class="fas fa-tools"></i> ФОРУМ В РАЗРАБОТКЕ</h2>
+            <div class="modal-text">
+                <p>Сталкер, наши техники сейчас активно работают над созданием защищенного канала связи.</p>
+                
+                <div class="work-animation">
+                    <i class="fas fa-hammer hammer"></i>
+                </div>
+
+                <p>Совсем скоро здесь появится полноценный <b>Форум Last Road</b>, где ты сможешь обсуждать последние новости Зоны, торговать хабаром и искать напарников для рейдов.</p>
+                <p>Мы настраиваем шифрование и проверяем базу данных на наличие "жучков". Потерпи еще немного!</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeForumModal()">Принято, жду связи!</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showForumInfo(event) {
+            if (event) event.preventDefault();
+            const modal = document.getElementById('forumModal');
+            if (modal) {
+                modal.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+        }
+
+        function closeForumModal() {
+            const modal = document.getElementById('forumModal');
+            if (modal) {
+                modal.classList.remove('active');
+                document.body.style.overflow = 'auto';
+            }
+        }
+
+        window.onload = function() {            const content = localStorage.getItem('project_donate') || '<h3>Магазин в разработке</h3><p>Скоро здесь появится список доступных услуг и товаров.</p>';
+            document.getElementById('donate-display').innerHTML = content;
+        };
+    </script>
+</body>
+</html>
