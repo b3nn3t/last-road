@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Last Road - Прохождение теста (UCP)</title>
+<<<<<<< HEAD
     <script>
         (function() {
             const theme = localStorage.getItem('site_theme');
@@ -32,6 +33,13 @@
         .dark-theme .empty-state h2 { color: #fff !important; }
 
         .container { max-width: 800px; margin: 50px auto; padding: 20px; border: 1px solid #eee; transition: 0.3s; }        header { border-bottom: 2px solid #000; margin-bottom: 30px; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+=======
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #ffffff; color: #000; margin: 0; padding: 0; line-height: 1.6; }
+        .container { max-width: 800px; margin: 50px auto; padding: 20px; border: 1px solid #eee; }
+        header { border-bottom: 2px solid #000; margin-bottom: 30px; padding-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
         h1 { font-size: 24px; text-transform: uppercase; margin: 0; }
         .section { margin-bottom: 40px; }
         h2 { font-size: 20px; padding-left: 10px; margin-bottom: 20px; }
@@ -116,12 +124,15 @@
             const container = document.getElementById('quiz-form');
             const saved = localStorage.getItem('ucp_quiz_config');
             
+<<<<<<< HEAD
             // Проверяем, есть ли у пользователя статус ретеста
             const userSteamID = '76561198398765153';
             const apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
             const myApp = apps.find(app => app.steamid === userSteamID);
             const isRetest = myApp && myApp.status === 'retest';
 
+=======
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
             // Если в localStorage вообще ничего нет, создаем пустую структуру
             if (!saved) {
                 localStorage.setItem('ucp_quiz_config', JSON.stringify({ sections: [] }));
@@ -136,9 +147,14 @@
             
             container.innerHTML = '';
 
+<<<<<<< HEAD
             if (!config || !config.sections || config.sections.length === 0) {
                 container.innerHTML = `
                     <div class="empty-state" style="text-align:center; padding:50px; background:#fafafa; border:1px solid #eee;">
+=======
+            if (!config || !config.sections || config.sections.length === 0) {                container.innerHTML = `
+                    <div style="text-align:center; padding:50px; background:#fafafa; border:1px solid #eee;">
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                         <h2 style="color:#333; margin-bottom:10px;">Тест временно недоступен</h2>
                         <p style="color:#666;">Администрация еще не настроила вопросы для прохождения UCP теста.</p>
                         <a href="ucp.html" class="btn" style="margin-top:20px; display:inline-block;">Вернуться в кабинет</a>
@@ -146,6 +162,7 @@
                 `;
                 return;
             }
+<<<<<<< HEAD
             config.sections.forEach((section) => {
                 const sectionDiv = document.createElement('div');
                 sectionDiv.className = 'section';
@@ -159,11 +176,26 @@
                     }
                     
                     hasVisibleQuestions = true;
+=======
+
+            config.sections.forEach((section) => {
+                const sectionDiv = document.createElement('div');                sectionDiv.className = 'section';
+                sectionDiv.innerHTML = `<h2>${section.title}</h2>`;
+
+                section.questions.forEach((q) => {
+                    const groupDiv = document.createElement('div');
+                    groupDiv.className = q.id ? 'form-group' : 'quiz-item';
+                    
+                    let inputHtml = '';
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                     const required = q.required !== false ? 'required' : '';
                     const idAttr = q.id ? `id="${q.id}"` : '';
                     const classAttr = 'class="quiz-answer"';
 
+<<<<<<< HEAD
                     let inputHtml = '';
+=======
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                     if (q.type === 'text') {
                         if (q.rows && q.rows > 1) {
                             inputHtml = `<textarea rows="${q.rows}" placeholder="${q.placeholder || ''}" ${required} ${idAttr} ${classAttr}></textarea>`;
@@ -171,13 +203,18 @@
                             inputHtml = `<input type="text" placeholder="${q.placeholder || ''}" ${required} ${idAttr} ${classAttr}>`;
                         }
                     } else if (q.type === 'select') {
+<<<<<<< HEAD
                         inputHtml = `<select ${required} ${idAttr} ${classAttr}>`;
                         q.options.forEach(opt => {
+=======
+                        inputHtml = `<select ${required} ${idAttr} ${classAttr}>`;                        q.options.forEach(opt => {
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                             inputHtml += `<option value="${opt.value}">${opt.text}</option>`;
                         });
                         inputHtml += `</select>`;
                     }
 
+<<<<<<< HEAD
                     return `<div class="${q.id ? 'form-group' : 'quiz-item'}"><label>${q.label}</label>${inputHtml}</div>`;
                 }).join('');
 
@@ -185,6 +222,12 @@
                     sectionDiv.innerHTML = `<h2>${section.title}</h2>${questionsHtml}`;
                     container.appendChild(sectionDiv);
                 }
+=======
+                    groupDiv.innerHTML += `<label>${q.label}</label>${inputHtml}`;
+                    sectionDiv.appendChild(groupDiv);
+                });
+                container.appendChild(sectionDiv);
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
             });
 
             const submitDiv = document.createElement('div');
@@ -214,21 +257,34 @@
             let charName = 'Не указано';
             let charAge = '0';
             
+<<<<<<< HEAD
+=======
+            // Собираем все ответы
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
             const allInputs = document.querySelectorAll('.quiz-answer');
             allInputs.forEach(el => {
                 const label = el.previousElementSibling ? el.previousElementSibling.innerText : 'Вопрос';
                 const value = el.value;
                 const id = el.id;
 
+<<<<<<< HEAD
+=======
+                // Если у поля есть специальный ID, сохраняем его отдельно для заголовка анкеты
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                 if (id === 'char-name') charName = value;
                 if (id === 'char-age') charAge = value;
 
                 answers.push({
+<<<<<<< HEAD
                     id: id,
+=======
+                    id: id, // Добавляем ID в объект ответа, чтобы админка могла его отфильтровать
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                     question: label,
                     answer: value
                 });
             });
+<<<<<<< HEAD
 
             const userSteamID = '76561198398765153';
             const userNickname = localStorage.getItem('user_nickname') || 'Не указано';
@@ -241,21 +297,45 @@
                 userNickname: userNickname,
                 charName: charName,
                 charAge: charAge,                date: new Date().toLocaleDateString(),
+=======
+            const application = {
+                id: Date.now(),
+                steamid: '76561198398765153',
+                charName: charName,
+                charAge: charAge,
+                date: new Date().toLocaleDateString(),
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                 status: 'pending',
                 answers: answers
             };
 
+<<<<<<< HEAD
             if (existingIdx !== -1) {
                 apps[existingIdx] = application;
             } else {
                 apps.push(application);
             }
             
+=======
+            let apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            apps.push(application);
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
             localStorage.setItem('ucp_applications', JSON.stringify(apps));
 
             Notifications.alert('Успех', 'Ваша заявка отправлена на проверку администрацией!', () => {
                 window.location.href = 'ucp.html';
             });
+<<<<<<< HEAD
         };    </script>
+=======
+
+            setTimeout(() => {
+                if (window.location.pathname.includes('quiz.html')) {
+                    window.location.href = 'ucp.html';
+                }
+            }, 5000);
+        };
+    </script>
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
 </body>
 </html>

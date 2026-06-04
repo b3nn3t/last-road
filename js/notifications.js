@@ -46,6 +46,7 @@ const Notifications = {
         overlay.style.display = 'flex';
     },
 
+<<<<<<< HEAD
     // Аналог success (быстрое уведомление)
     success(text) {
         this.alert('Успех', text);
@@ -55,6 +56,8 @@ const Notifications = {
         }, 2000);
     },
 
+=======
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
     // Аналог prompt
     prompt(title, text, callback) {
         this.init();

@@ -8,6 +8,7 @@
     --font-heading: 'Oswald', sans-serif;
 }
 
+<<<<<<< HEAD
 /* Кастомный скроллбар */
 ::-webkit-scrollbar {
     width: 10px;
@@ -35,6 +36,11 @@
 
 * {
     margin: 0;    padding: 0;
+=======
+* {
+    margin: 0;
+    padding: 0;
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
     box-sizing: border-box;
 }
 
@@ -51,6 +57,7 @@ body {
     padding: 0 20px;
 }
 
+<<<<<<< HEAD
 /* Экран защиты (Shield) */
 #shield-overlay {
     position: fixed;
@@ -114,6 +121,8 @@ body {
     100% { transform: scale(1); opacity: 0.8; }
 }
 
+=======
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
 header {
     background-color: rgba(0, 0, 0, 0.8);
     padding: 20px 0;
@@ -338,6 +347,7 @@ h2 {
 
 .feature-card:hover {
     transform: translateY(-10px);
+<<<<<<< HEAD
     border-color: var(--primary-color);
 }
 
@@ -353,6 +363,8 @@ h2 {
     margin: 20px auto;
     border-radius: 4px;
     box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+=======
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
 }
 
 .feature-card h3 {

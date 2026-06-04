@@ -50,8 +50,12 @@
         summary { cursor: pointer; color: var(--primary-color); font-weight: bold; outline: none; font-size: 16px; font-family: 'Oswald', sans-serif; text-transform: uppercase; }
         details[open] summary { margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
         
+<<<<<<< HEAD
         @media (max-width: 1000px) {
             .rules-content { grid-template-columns: 1fr; }
+=======
+        @media (max-width: 1000px) {            .rules-content { grid-template-columns: 1fr; }
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
             .rules-nav { display: none; }
         }
     </style>
@@ -63,9 +67,16 @@
             <ul class="nav-menu">
                 <li><a href="index.html">Главная</a></li>
                 <li><a href="rules.html" style="color: var(--primary-color);">Правила</a></li>
+<<<<<<< HEAD
                 <li><a href="lore.html">ЛОР</a></li>
                 <li><a href="#" onclick="showForumInfo(event)">Форум</a></li>
             </ul>            <div class="auth-buttons">
+=======
+                <li><a href="#">Форум</a></li>
+                <li><a href="#">Дискорд</a></li>
+            </ul>
+            <div class="auth-buttons">
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                 <a href="ucp.html" class="btn btn-outline">Личный кабинет</a>
             </div>
         </nav>
@@ -91,6 +102,7 @@
         </div>
     </div>
 
+<<<<<<< HEAD
     <!-- Модальное окно Форума -->
     <div id="forumModal" class="modal">
         <div class="modal-content">
@@ -131,6 +143,8 @@
         }
     </script>
 
+=======
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
     <footer>
         <div class="container">
             <p>&copy; 2026 Last Road. Все права защищены.</p>
@@ -141,7 +155,11 @@
         function loadRules() {
             const navList = document.getElementById('rules-nav-list');
             const mainContent = document.getElementById('rules-main-content');
+<<<<<<< HEAD
             const savedRules = JSON.parse(localStorage.getItem('project_rules') || '[]');
+=======
+            const savedRules = JSON.parse(localStorage.getItem('site_rules_v2') || '[]');
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
             
             if (savedRules.length === 0) {
                 mainContent.innerHTML = '<div class="important-note">Правила еще не настроены администрацией.</div>';
@@ -163,6 +181,7 @@
                 const section = document.createElement('section');
                 section.id = id;
                 section.className = 'rule-section';
+<<<<<<< HEAD
                 
                 let itemsHtml = '';
                 if (cat.items && cat.items.length > 0) {
@@ -181,10 +200,19 @@
                 section.innerHTML = `
                     <h2>${cat.title}</h2>
                     <div class="rule-content-items">${cat.content || ''}</div>
+=======
+                section.innerHTML = `
+                    <h2>${cat.title}</h2>
+                    <div class="rule-text">${cat.content}</div>
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
                 `;                mainContent.appendChild(section);
             });
         }
         window.onload = loadRules;
+<<<<<<< HEAD
     </script>
 </body>
+=======
+    </script></body>
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
 </html>

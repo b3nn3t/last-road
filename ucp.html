@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Last Road - Личный кабинет</title>
+<<<<<<< HEAD
     <script>
         (function() {
             const theme = localStorage.getItem('site_theme');
@@ -65,12 +66,119 @@
             display: block; width: 100%; padding: 12px; background: #000; color: #fff; text-decoration: none;
             text-align: center; font-weight: bold; text-transform: uppercase; font-size: 12px; margin-bottom: 10px;
             border: none; cursor: pointer; transition: 0.2s;
+=======
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/notifications.js"></script>
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #f4f4f4; color: #000; margin: 0; padding: 0; }
+        
+        /* Верхняя панель */
+        .ucp-header {
+            background: #000;
+            color: #fff;
+            padding: 15px 0;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+        .header-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ucp-header h1 {
+            font-family: 'Oswald', sans-serif;
+            margin: 0;
+            font-size: 24px;
+            letter-spacing: 1px;
+            color: var(--primary-color);
+        }
+
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 30px;
+        }
+
+        /* Сайдбар профиля */
+        .ucp-sidebar {
+            background: #fff;
+            border: 1px solid #ddd;
+            height: fit-content;
+            padding: 0;
+        }
+        .profile-card {
+            background: #1a1a1a;
+            color: #fff;
+            padding: 25px;
+            text-align: center;
+            border-bottom: 4px solid var(--primary-color);
+        }
+        .status-label {
+            font-size: 10px;
+            text-transform: uppercase;
+            color: #999;
+            margin-bottom: 5px;
+        }
+        .status-value {
+            font-size: 16px;
+            font-weight: bold;
+            padding: 4px 12px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+
+        .sidebar-info {
+            padding: 20px;
+        }
+        .info-item {
+            margin-bottom: 15px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 8px;
+        }
+        .info-item-label {
+            font-size: 11px;
+            color: #888;
+            text-transform: uppercase;
+        }
+        .info-item-value {
+            font-weight: bold;
+            font-size: 14px;
+            word-break: break-all;
+        }
+
+        .sidebar-actions {
+            padding: 0 20px 20px;
+        }
+        .btn-ucp {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: #000;
+            color: #fff;
+            text-decoration: none;
+            text-align: center;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 12px;
+            margin-bottom: 10px;
+            border: none;
+            cursor: pointer;
+            transition: 0.2s;
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
         }
         .btn-ucp:hover { background: #333; }
         .btn-admin-link { background: #dc3545; }
         .btn-admin-link:hover { background: #c82333; }
 
         /* Основной контент */
+<<<<<<< HEAD
         .ucp-main { background: #fff; border: 1px solid #ddd; padding: 30px; min-height: 600px; }
         .section-title {
             font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 22px; border-bottom: 2px solid #eee; padding-bottom: 15px; margin-bottom: 25px;
@@ -143,13 +251,81 @@
         .snorator-history { display: flex; gap: 5px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; }
         .history-item { padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; background: #222; color: var(--primary-color); border: 1px solid #333; }
         .snorator-status { position: absolute; top: 10px; left: 10px; font-size: 12px; text-transform: uppercase; font-weight: bold; color: #aaa; z-index: 10; }
+=======
+        .ucp-main {
+            background: #fff;
+            border: 1px solid #ddd;
+            padding: 30px;
+            min-height: 600px;
+        }
+        .section-title {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            font-size: 22px;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+
+        .alert-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffcc00;
+            padding: 20px;
+            margin-bottom: 30px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .comment-box {
+            background: #f8f9fa;
+            border: 1px solid #eee;
+            border-left: 4px solid #000;
+            padding: 20px;
+            margin-bottom: 30px;
+        }
+        .comment-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #777;
+            margin-bottom: 10px;
+        }
+        .comment-text {
+            font-weight: bold;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .char-card {
+            border: 1px solid #eee;
+            padding: 20px;
+            background: #fafafa;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        .char-icon {
+            width: 50px;
+            height: 50px;
+            background: #000;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-family: 'Oswald', sans-serif;
+        }
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
     </style>
 </head>
 <body>
     <div class="ucp-header">
         <div class="header-container">
             <h1>LAST ROAD UCP</h1>
+<<<<<<< HEAD
             <a href="#" onclick="logout()" style="color: #fff; text-decoration: none; font-size: 13px; font-weight: bold; text-transform: uppercase;">Выйти</a>
+=======
+            <a href="index.html" style="color: #fff; text-decoration: none; font-size: 13px; font-weight: bold; text-transform: uppercase;">Выйти из личного кабинета</a>
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
         </div>
     </div>
 
@@ -159,6 +335,7 @@
                 <div class="status-label">Статус доступа</div>
                 <div class="status-value" id="whitelist-status" style="background: #666;">НЕТ ЗАЯВКИ</div>
             </div>
+<<<<<<< HEAD
             <div class="sidebar-info">
                 <div class="info-item">
                     <div class="info-item-label">Внеигровое имя</div>
@@ -575,5 +752,120 @@
         }
 
         window.onload = function() { applyTheme(); updateNicknameDisplay(); loadUserData(); };    </script>
+=======
+            
+            <div class="sidebar-info">
+                <div class="info-item">
+                    <div class="info-item-label">SteamID64</div>
+                    <div class="info-item-value">76561198398765153</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-label">Активный персонаж</div>
+                    <div class="info-item-value" id="sidebar-char-name">Не зарегистрирован</div>
+                </div>
+            </div>
+
+            <div class="sidebar-actions">
+                <div id="admin-section" style="display: none;">
+                    <a href="admin.html" class="btn-ucp btn-admin-link">Админ-панель</a>
+                </div>
+                <div id="quiz-btn-container">
+                    <a href="quiz.html" class="btn-ucp" id="btn-start-quiz">Пройти UCP тест</a>
+                </div>
+                <a href="#" class="btn-ucp" style="background: #eee; color: #000; border: 1px solid #ddd;">Настройки</a>
+            </div>
+        </aside>
+        <main class="ucp-main">
+            <div id="admin-comment-box" class="comment-box" style="display: none;">
+                <div class="comment-title">Сообщение от администрации</div>
+                <div id="admin-comment-text" class="comment-text"></div>
+            </div>
+
+            <h2 class="section-title">Добро пожаловать в Зону</h2>
+            <div class="alert-box">
+                <strong>Внимание, сталкер!</strong> Для получения доступа к серверу тебе необходимо пройти проверку знаний правил (UCP тест). После того как администрация одобрит твою квенту, твой SteamID будет автоматически внесен в WhiteList.
+            </div>
+            
+            <h2 class="section-title">Твои персонажи</h2>
+            <div id="char-container">
+                <p id="no-chars" style="color: #999; font-style: italic;">У тебя пока нет одобренных персонажей. Пройди тест, чтобы создать первого.</p>
+            </div>
+
+            <div style="margin-top: 50px;">
+                <h2 class="section-title">Полезная информация</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                    <a href="#" style="display: block; padding: 20px; border: 1px solid #eee; text-decoration: none; color: #000; background: #fafafa;">
+                        <strong style="display: block; margin-bottom: 5px;">Правила проекта</strong>
+                        <span style="font-size: 12px; color: #666;">Обязательно к прочтению перед тестом.</span>
+                    </a>
+                    <a href="#" style="display: block; padding: 20px; border: 1px solid #eee; text-decoration: none; color: #000; background: #fafafa;">
+                        <strong style="display: block; margin-bottom: 5px;">Discord сообщество</strong>
+                        <span style="font-size: 12px; color: #666;">Общение, новости и поддержка.</span>
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const userSteamID = '76561198398765153'; 
+        const adminIDs = ['76561198398765153'];
+
+        // Проверка прав админа
+        if (adminIDs.includes(userSteamID)) {
+            document.getElementById('admin-section').style.display = 'block';
+        }
+
+        // Загрузка данных заявки
+        const apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+        const myApp = apps.find(app => app.steamid === userSteamID);
+        
+        if (myApp) {
+            const statusEl = document.getElementById('whitelist-status');
+            const statusMap = {
+                'pending': { text: 'ОЖИДАЕТ', color: '#ffcc00', textColor: '#000' },
+                'approved': { text: 'ОДОБРЕНО', color: '#28a745', textColor: '#fff' },
+                'rejected': { text: 'ОТКЛОНЕНО', color: '#dc3545', textColor: '#fff' },
+                'retest': { text: 'РЕТЕСТ', color: '#fd7e14', textColor: '#fff' }
+            };
+            
+            const currentStatus = statusMap[myApp.status] || { text: 'НЕИЗВЕСТНО', color: '#666', textColor: '#fff' };
+            statusEl.innerText = currentStatus.text;
+            statusEl.style.background = currentStatus.color;
+            statusEl.style.color = currentStatus.textColor;
+            
+            document.getElementById('sidebar-char-name').innerText = myApp.charName;
+
+            // Блокируем кнопку теста, если заявка на рассмотрении или одобрена
+            if (myApp.status === 'pending' || myApp.status === 'approved') {
+                const btn = document.getElementById('btn-start-quiz');
+                if (btn) {
+                    btn.style.opacity = '0.5';
+                    btn.style.pointerEvents = 'none';
+                    btn.innerText = myApp.status === 'pending' ? 'ТЕСТ НА ПРОВЕРКЕ' : 'ТЕСТ ПРОЙДЕН';
+                }
+            }
+
+            // Показываем комментарий админа
+            if (myApp.adminComment) {
+                document.getElementById('admin-comment-box').style.display = 'block';
+                document.getElementById('admin-comment-text').innerText = myApp.adminComment;
+            }            
+            // Если одобрено, показываем карточку персонажа
+            if (myApp.status === 'approved') {
+                document.getElementById('no-chars').style.display = 'none';
+                document.getElementById('char-container').innerHTML = `
+                    <div class="char-card">
+                        <div class="char-icon">${myApp.charName.charAt(0)}</div>
+                        <div>
+                            <div style="font-size: 18px; font-weight: bold;">${myApp.charName}</div>
+                            <div style="font-size: 13px; color: #666;">Возраст: ${myApp.charAge} лет | Статус: В игре</div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+    </script>
+>>>>>>> 49f7670c28232aca3d45230811cfccfcbc664615
 </body>
 </html>
