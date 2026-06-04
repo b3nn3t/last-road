@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - Полный свод правил</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background: #0a0a0a; color: #fff; font-family: 'Roboto', sans-serif; scroll-behavior: smooth; }
+        .rules-wrapper { max-width: 1200px; margin: 100px auto 50px; padding: 0 20px; }
+        
+        .rules-header { 
+            text-align: center; 
+            padding: 80px 20px; 
+            background: #111;
+            border: 1px solid #222;
+            border-bottom: 4px solid var(--primary-color);
+            margin-bottom: 40px;
+        }
+        .rules-header h1 { font-family: 'Oswald', sans-serif; font-size: 56px; color: var(--primary-color); text-transform: uppercase; margin: 0; letter-spacing: 2px; }
+        .rules-header p { font-size: 18px; color: #ccc; margin-top: 10px; text-transform: uppercase; }
+
+        .rules-content { display: grid; grid-template-columns: 300px 1fr; gap: 40px; }
+        
+        .rules-nav { position: sticky; top: 100px; height: calc(100vh - 150px); overflow-y: auto; background: #111; border: 1px solid #222; padding: 25px; }
+        .rules-nav::-webkit-scrollbar { width: 5px; }
+        .rules-nav::-webkit-scrollbar-thumb { background: var(--primary-color); }
+        
+        .rules-nav h3 { font-family: 'Oswald', sans-serif; color: var(--primary-color); text-transform: uppercase; font-size: 18px; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        .rules-nav ul { list-style: none; padding: 0; margin: 0; }
+        .rules-nav li { margin-bottom: 10px; }
+        .rules-nav a { color: #888; text-decoration: none; font-size: 12px; transition: 0.3s; display: block; text-transform: uppercase; }
+        .rules-nav a:hover { color: var(--primary-color); padding-left: 8px; }
+
+        .rule-section { background: #111; border: 1px solid #222; padding: 50px; margin-bottom: 40px; }
+        .rule-section h2 { font-family: 'Oswald', sans-serif; font-size: 32px; color: var(--primary-color); margin-top: 0; margin-bottom: 30px; text-transform: uppercase; border-left: 5px solid var(--primary-color); padding-left: 20px; }
+        
+        .rule-block { margin-bottom: 20px; }
+        .rule-num { color: var(--primary-color); font-weight: bold; font-family: 'Oswald', sans-serif; font-size: 18px; margin-right: 10px; }
+        .rule-text { color: #eee; line-height: 1.8; font-size: 15px; margin: 10px 0; }
+        
+        .important-note { background: rgba(255, 204, 0, 0.05); border-left: 4px solid var(--primary-color); padding: 25px; margin: 30px 0; color: #fff; }
+        
+        .gp-block { background: #1a1a1a; padding: 25px; border: 1px solid #333; margin-bottom: 20px; }
+        .gp-title { font-family: 'Oswald', sans-serif; color: var(--primary-color); font-size: 24px; margin-bottom: 15px; text-transform: uppercase; }
+        
+        /* Стили для спойлеров в правилах */
+        details { background: #1a1a1a; border: 1px solid #333; padding: 12px 15px; margin: 15px 0; border-radius: 4px; }
+        summary { cursor: pointer; color: var(--primary-color); font-weight: bold; outline: none; font-size: 16px; font-family: 'Oswald', sans-serif; text-transform: uppercase; }
+        details[open] summary { margin-bottom: 15px; border-bottom: 1px solid #333; padding-bottom: 10px; }
+        
+        @media (max-width: 1000px) {            .rules-content { grid-template-columns: 1fr; }
+            .rules-nav { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">LAST ROAD</div>
+            <ul class="nav-menu">
+                <li><a href="index.html">Главная</a></li>
+                <li><a href="rules.html" style="color: var(--primary-color);">Правила</a></li>
+                <li><a href="#">Форум</a></li>
+                <li><a href="#">Дискорд</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <a href="ucp.html" class="btn btn-outline">Личный кабинет</a>
+            </div>
+        </nav>
+    </header>
+
+    <div class="rules-wrapper">
+        <div class="rules-header">
+            <h1>ПОЛНЫЙ СВОД ПРАВИЛ</h1>
+            <p>Last Road Role Play — Хард РП в мире DayZ</p>
+        </div>
+
+        <div class="rules-content">
+            <aside class="rules-nav">
+                <h3>Навигация</h3>
+                <ul id="rules-nav-list">
+                    <!-- Сюда загрузятся категории -->
+                </ul>
+            </aside>
+
+            <main id="rules-main-content">
+                <!-- Сюда загрузится текст правил -->
+            </main>
+        </div>
+    </div>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Last Road. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        function loadRules() {
+            const navList = document.getElementById('rules-nav-list');
+            const mainContent = document.getElementById('rules-main-content');
+            const savedRules = JSON.parse(localStorage.getItem('site_rules_v2') || '[]');
+            
+            if (savedRules.length === 0) {
+                mainContent.innerHTML = '<div class="important-note">Правила еще не настроены администрацией.</div>';
+                return;
+            }
+
+            navList.innerHTML = '';
+            mainContent.innerHTML = '';
+
+            savedRules.forEach((cat, index) => {
+                const id = 'rule-sec-' + index;
+                
+                // Добавляем в навигацию
+                const li = document.createElement('li');
+                li.innerHTML = `<a href="#${id}">${cat.title}</a>`;
+                navList.appendChild(li);
+
+                // Добавляем в контент
+                const section = document.createElement('section');
+                section.id = id;
+                section.className = 'rule-section';
+                section.innerHTML = `
+                    <h2>${cat.title}</h2>
+                    <div class="rule-text">${cat.content}</div>
+                `;                mainContent.appendChild(section);
+            });
+        }
+        window.onload = loadRules;
+    </script></body>
+</html>

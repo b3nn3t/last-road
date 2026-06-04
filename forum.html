@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - Форум сообщества</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        /* XenForo Style Adaptation */
+        :root {
+            --xf-content-bg: #151515;
+            --xf-header-bg: #1a1a1a;
+            --xf-border-color: #262626;
+            --xf-text-color: #d8d8d8;
+            --xf-text-muted: #8c8c8c;
+            --xf-node-hover: #1d1d1d;
+        }
+
+        body { background-color: #0a0a0a; color: var(--xf-text-color); font-family: 'Roboto', sans-serif; }
+        
+        /* Стили для выпадающего меню авторизации */
+        .auth-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 280px;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            border-top: 3px solid var(--primary-color);
+            padding: 20px;
+            display: none;
+            z-index: 1001;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-radius: 0 0 4px 4px;
+        }
+        .auth-buttons { position: relative; }
+        #forum-auth-btn { background: #000; color: #fff; border-color: #333; }
+        #forum-auth-btn:hover { background: #111; border-color: var(--primary-color); }
+
+        .user-info-nav {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            padding: 5px 10px;
+            border-radius: 4px;
+            transition: 0.2s;
+        }
+        .user-info-nav:hover { background: #1a1a1a; }
+        .user-nav-avatar { width: 32px; height: 32px; border-radius: 4px; object-fit: cover; background: #222; }
+        .user-nav-name { color: #fff; font-weight: bold; font-family: 'Oswald', sans-serif; }
+        
+        .name-developer { color: #8b0000 !important; text-shadow: 0 0 10px rgba(139, 0, 0, 0.3); }
+        .name-creator { color: #ff0000 !important; text-shadow: 0 0 10px rgba(255, 0, 0, 0.4); }
+        .name-admin { color: #00ff00 !important; text-shadow: 0 0 10px rgba(0, 255, 0, 0.3); }
+        .name-sr-curator { color: #3366ff !important; text-shadow: 0 0 10px rgba(51, 102, 255, 0.3); }
+        .name-curator { color: #00ffff !important; text-shadow: 0 0 10px rgba(0, 255, 255, 0.3); }
+
+        .auth-dropdown.active { display: block; }
+        .auth-dropdown h4 { color: #fff; margin-bottom: 15px; font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 16px; }
+        .auth-input { width: 100%; padding: 10px; background: #000; border: 1px solid #333; color: #fff; margin-bottom: 10px; font-size: 13px; }
+        .auth-btn { width: 100%; padding: 10px; background: var(--primary-color); color: #000; border: none; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 12px; transition: 0.2s; }
+        .auth-btn:hover { background: #e6b800; }
+        .auth-switch { font-size: 11px; color: #666; text-align: center; margin-top: 15px; cursor: pointer; text-decoration: underline; }
+        .auth-switch:hover { color: #aaa; }
+
+        .user-profile-box { text-align: center; }
+        .user-profile-box p { color: #fff; font-weight: bold; margin-bottom: 10px; }
+        .logout-btn { background: #444; color: #fff; margin-top: 10px; }
+
+        .forum-container { max-width: 1200px; margin: 80px auto 50px; padding: 0 20px; display: grid; grid-template-columns: 1fr 300px; gap: 20px; }
+
+        /* Блоки категорий в стиле XF */
+        .block-container {
+            background: var(--xf-content-bg);
+            border: 1px solid var(--xf-border-color);
+            border-radius: 4px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .block-header {
+            padding: 10px 15px;
+            margin: 0;
+            font-family: 'Oswald', sans-serif;
+            font-size: 15px;
+            color: var(--primary-color);
+            background: #1a1a1a;
+            border-bottom: 1px solid var(--xf-border-color);
+            text-transform: uppercase;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .node-body {
+            display: grid;
+            grid-template-columns: 50px 1fr 140px 250px;
+            align-items: center;
+            padding: 12px 15px;
+            border-bottom: 1px solid var(--xf-border-color);
+            transition: background 0.2s;
+        }
+        .node-body:last-child { border-bottom: none; }
+        .node-body:hover { background: var(--xf-node-hover); }
+
+        .node-icon { font-size: 22px; color: var(--xf-text-muted); display: flex; justify-content: center; }
+        .node-main h3 { margin: 0; font-size: 15px; font-weight: 400; }
+        .node-main h3 a { color: #ececec; text-decoration: none; }
+        .node-main h3 a:hover { text-decoration: underline; }
+        .node-description { font-size: 12px; color: var(--xf-text-muted); margin-top: 2px; }
+
+        .node-stats { font-size: 12px; color: var(--xf-text-muted); text-align: left; padding-left: 10px; }
+        .node-stats dl { margin: 0; display: grid; grid-template-columns: 1fr 1fr; }
+        .node-stats dt { color: #555; }
+        .node-stats dd { margin: 0; font-weight: 500; color: #aaa; }
+
+        .node-extra { font-size: 12px; color: var(--xf-text-muted); border-left: 1px solid var(--xf-border-color); padding-left: 15px; }
+        .node-extra-title { color: #ececec; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+        .node-extra-user { color: var(--primary-color); text-decoration: none; }
+        .node-extra-date { font-size: 11px; color: #555; }
+
+        /* Кнопка создания темы */
+        .action-bar { margin-bottom: 20px; display: flex; justify-content: flex-end; padding-top: 10px; }
+        .btn-xf { 
+            background: linear-gradient(to bottom, #3a3a3a, #222); 
+            color: #fff; 
+            border: 1px solid #444; 
+            padding: 8px 20px; 
+            border-radius: 4px; 
+            font-size: 13px; 
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            cursor: pointer; 
+            transition: 0.2s; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+            letter-spacing: 0.5px;
+        }
+        .btn-xf:hover { 
+            background: linear-gradient(to bottom, #444, #2a2a2a); 
+            border-color: var(--primary-color); 
+            box-shadow: 0 0 10px rgba(255, 193, 7, 0.2);
+        }
+
+        /* Модалка создания темы */
+        .xf-modal { 
+            display:none; 
+            position: fixed; 
+            z-index: 3000; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            background: rgba(0,0,0,0.85); 
+            align-items: center; 
+            justify-content: center; 
+        }
+        .xf-modal-content { 
+            background: #1a1a1a; 
+            border: 1px solid #333; 
+            width: 600px; 
+            border-radius: 4px; 
+            padding: 30px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .xf-input { 
+            width: 100%; 
+            background: #000; 
+            border: 1px solid #333; 
+            color: #fff; 
+            padding: 12px; 
+            margin-bottom: 15px; 
+            border-radius: 4px; 
+            font-family: 'Roboto', sans-serif;
+        }
+        .xf-textarea { 
+            width: 100%; 
+            height: 250px; 
+            background: #000; 
+            border: 1px solid #333; 
+            color: #fff; 
+            padding: 12px; 
+            margin-bottom: 20px; 
+            border-radius: 4px; 
+            resize: none; 
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.5;
+        }
+
+        /* Стили для просмотра темы */
+        .thread-view { display: none; }
+        .post-container { background: #151515; border: 1px solid #262626; border-radius: 4px; margin-bottom: 10px; display: grid; grid-template-columns: 200px 1fr; }
+        .post-user { background: #1a1a1a; padding: 20px; border-right: 1px solid #262626; text-align: center; }
+        .post-user-avatar { width: 100px; height: 100px; border-radius: 4px; margin-bottom: 10px; object-fit: cover; }
+        .post-content { padding: 20px; position: relative; }
+        .post-date { font-size: 11px; color: #555; margin-bottom: 10px; border-bottom: 1px solid #222; padding-bottom: 5px; }
+
+        /* Сайдбар XF */
+        aside { padding-top: 55px; }
+        .sidebar-block { background: #151515; border: 1px solid #262626; border-radius: 4px; margin-bottom: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+        .sidebar-block h3 { background: #1a1a1a; padding: 8px 12px; margin: 0; font-size: 13px; font-family: 'Oswald'; color: #888; border-bottom: 1px solid #262626; text-transform: uppercase; }
+        .sidebar-content { padding: 12px; }
+        .sidebar-avatar { width: 28px; height: 28px; background: #222; border-radius: 4px; border: 1px solid #333; }
+        .sidebar-list { list-style: none; padding: 0; margin: 0; }
+        .sidebar-list li { margin-bottom: 12px; font-size: 12px; display: flex; gap: 10px; align-items: center; color: #666; }
+        .stat-row { display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 12px; }
+        .stat-label { color: #555; }
+        .stat-value { color: #888; font-weight: bold; }
+
+        @media (max-width: 1000px) {
+            .forum-container { grid-template-columns: 1fr; }
+            .node-body { grid-template-columns: 40px 1fr; }
+            .node-stats, .node-extra { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo"><a href="index.html" style="color: var(--primary-color); text-decoration: none;">LAST ROAD</a></div>
+            <div class="auth-buttons">
+                <button class="btn btn-outline" id="forum-auth-btn" onclick="toggleAuthDropdown()">Личный кабинет</button>
+                
+                <div id="user-nav-info" class="user-info-nav" style="display: none;" onclick="toggleAuthDropdown()">
+                    <img src="" id="nav-avatar" class="user-nav-avatar" alt="">
+                    <span id="nav-username" class="user-nav-name"></span>
+                </div>
+
+                <!-- Выпадающее окно авторизации -->
+                <div id="auth-dropdown" class="auth-dropdown">
+                    <div id="auth-form-container">
+                        <h4 id="auth-title">Авторизация</h4>
+                        <input type="text" id="auth-username" class="auth-input" placeholder="Имя пользователя">
+                        <input type="password" id="auth-password" class="auth-input" placeholder="Пароль">
+                        <button class="auth-btn" id="auth-main-btn" onclick="handleAuth()">Войти</button>
+                        <div class="auth-switch" id="auth-switch-text" onclick="switchAuthMode()">Нет аккаунта? Регистрация</div>
+                    </div>
+                    <div id="user-profile-container" style="display: none;" class="user-profile-box">
+                        <p id="logged-username"></p>
+                        <button class="auth-btn" onclick="goToMyProfile()">Мой профиль</button>
+                        <button class="auth-btn logout-btn" onclick="logoutForum()">Выйти</button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <div class="forum-container">
+        <main id="forum-main-content">
+            <div class="action-bar" id="forum-actions">
+                <button class="btn-xf" onclick="openCreateThreadModal()">Создать тему</button>
+            </div>
+
+            <div id="forum-sections-container"></div>
+        </main>
+        <!-- Просмотр темы -->
+        <main id="thread-view-content" class="thread-view">
+            <div class="action-bar">
+                <button class="btn-xf" onclick="backToForum()">← Назад к списку</button>
+            </div>
+            <div class="block-container">
+                <h2 class="block-header" id="thread-title-display">Название темы</h2>
+                <div id="post-list"></div>
+            </div>
+            
+            <div class="block-container" id="reply-block">
+                <div class="block-header">Ваш ответ</div>
+                <div style="padding: 15px;">
+                    <textarea id="reply-text" class="xf-textarea" placeholder="Напишите ваше сообщение..."></textarea>
+                    <button class="btn-xf" style="background: var(--primary-color); color: #000;" onclick="submitReply()">Отправить ответ</button>
+                </div>
+            </div>
+        </main>
+
+        <aside>
+            <div class="sidebar-block">
+                <h3>Команда онлайн</h3>
+                <div class="sidebar-content">
+                    <ul class="sidebar-list" id="staff-online">
+                        <li>Никого нет</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="sidebar-block">
+                <h3>Статистика форума</h3>
+                <div class="sidebar-content">
+                    <div class="stat-row"><span class="stat-label">Темы:</span> <span class="stat-value" id="stat-threads">0</span></div>
+                    <div class="stat-row"><span class="stat-label">Сообщения:</span> <span class="stat-value" id="stat-posts">0</span></div>
+                    <div class="stat-row"><span class="stat-label">Пользователи:</span> <span class="stat-value" id="stat-users">0</span></div>
+                    <div class="stat-row"><span class="stat-label">Новый участник:</span> <span class="stat-value" id="stat-last-user">-</span></div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Модалка создания темы -->
+    <div id="create-thread-modal" class="xf-modal">
+        <div class="xf-modal-content">
+            <h3 style="color: #fff; font-family: 'Oswald'; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px;">СОЗДАТЬ НОВУЮ ТЕМУ</h3>
+            <select id="thread-category" class="xf-input">
+                <option value="news">Новости и объявления</option>
+                <option value="ideas">Предложения по улучшению</option>
+                <option value="tech">Технический раздел</option>
+                <option value="orgs">Раздел организаций</option>
+                <option value="ic">IC раздел</option>
+            </select>
+            <input type="text" id="thread-title" class="xf-input" placeholder="Заголовок темы">
+            <textarea id="thread-text" class="xf-textarea" placeholder="Текст вашей темы..."></textarea>
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-xf" style="flex: 1; background: var(--primary-color); color: #000;" onclick="submitThread()">Опубликовать</button>
+                <button class="btn-xf" style="flex: 1;" onclick="closeCreateThreadModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка создания раздела -->
+    <div id="create-section-modal" class="xf-modal">
+        <div class="xf-modal-content">
+            <h3 style="color: #fff; font-family: 'Oswald'; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px;">СОЗДАТЬ НОВЫЙ РАЗДЕЛ</h3>
+            <input type="text" id="section-title" class="xf-input" placeholder="Название раздела">
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-xf" style="flex: 1; background: var(--primary-color); color: #000;" onclick="submitSection()">Создать</button>
+                <button class="btn-xf" style="flex: 1;" onclick="closeCreateSectionModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка создания категории -->
+    <div id="create-category-modal" class="xf-modal">
+        <div class="xf-modal-content">
+            <h3 style="color: #fff; font-family: 'Oswald'; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px;">СОЗДАТЬ НОВУЮ КАТЕГОРИЮ</h3>
+            <select id="category-parent" class="xf-input"></select>
+            <input type="text" id="category-title" class="xf-input" placeholder="Название категории">
+            <input type="text" id="category-desc" class="xf-input" placeholder="Описание категории">
+            
+            <div style="margin-bottom: 10px;">
+                <div style="color: #888; font-size: 12px; margin-bottom: 5px;">Выберите иконку:</div>
+                <div id="emoji-picker" style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; background: #000; padding: 10px; border: 1px solid #333; border-radius: 4px; max-height: 100px; overflow-y: auto;">
+                    <span class="emoji-item" onclick="selectEmoji('📄')" style="cursor:pointer; font-size: 20px; text-align:center;">📄</span>
+                    <span class="emoji-item" onclick="selectEmoji('📢')" style="cursor:pointer; font-size: 20px; text-align:center;">📢</span>
+                    <span class="emoji-item" onclick="selectEmoji('💡')" style="cursor:pointer; font-size: 20px; text-align:center;">💡</span>
+                    <span class="emoji-item" onclick="selectEmoji('🛠️')" style="cursor:pointer; font-size: 20px; text-align:center;">🛠️</span>
+                    <span class="emoji-item" onclick="selectEmoji('👥')" style="cursor:pointer; font-size: 20px; text-align:center;">👥</span>
+                    <span class="emoji-item" onclick="selectEmoji('📖')" style="cursor:pointer; font-size: 20px; text-align:center;">📖</span>
+                    <span class="emoji-item" onclick="selectEmoji('💬')" style="cursor:pointer; font-size: 20px; text-align:center;">💬</span>
+                    <span class="emoji-item" onclick="selectEmoji('🔥')" style="cursor:pointer; font-size: 20px; text-align:center;">🔥</span>
+                    <span class="emoji-item" onclick="selectEmoji('⭐')" style="cursor:pointer; font-size: 20px; text-align:center;">⭐</span>
+                    <span class="emoji-item" onclick="selectEmoji('🏆')" style="cursor:pointer; font-size: 20px; text-align:center;">🏆</span>
+                    <span class="emoji-item" onclick="selectEmoji('🎮')" style="cursor:pointer; font-size: 20px; text-align:center;">🎮</span>
+                    <span class="emoji-item" onclick="selectEmoji('☢️')" style="cursor:pointer; font-size: 20px; text-align:center;">☢️</span>
+                    <span class="emoji-item" onclick="selectEmoji('☣️')" style="cursor:pointer; font-size: 20px; text-align:center;">☣️</span>
+                    <span class="emoji-item" onclick="selectEmoji('🔫')" style="cursor:pointer; font-size: 20px; text-align:center;">🔫</span>
+                    <span class="emoji-item" onclick="selectEmoji('🎒')" style="cursor:pointer; font-size: 20px; text-align:center;">🎒</span>
+                    <span class="emoji-item" onclick="selectEmoji('🗺️')" style="cursor:pointer; font-size: 20px; text-align:center;">🗺️</span>
+                </div>
+                <input type="hidden" id="category-icon" value="📄">
+                <div id="selected-emoji-preview" style="margin-top: 5px; font-size: 14px; color: var(--primary-color);">Выбрано: 📄</div>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-xf" style="flex: 1; background: var(--primary-color); color: #000;" onclick="submitCategory()">Создать</button>
+                <button class="btn-xf" style="flex: 1;" onclick="closeCreateCategoryModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модалка редактирования раздела -->
+    <div id="edit-section-modal" class="xf-modal">
+        <div class="xf-modal-content">
+            <h3 style="color: #fff; font-family: 'Oswald'; margin-bottom: 20px; border-bottom: 1px solid #333; padding-bottom: 10px;">РЕДАКТИРОВАТЬ РАЗДЕЛ</h3>
+            <input type="hidden" id="edit-section-id">
+            <input type="text" id="edit-section-title" class="xf-input" placeholder="Название раздела">
+            <div style="display: flex; gap: 10px;">
+                <button class="btn-xf" style="flex: 1; background: var(--primary-color); color: #000;" onclick="submitEditSection()">Сохранить</button>
+                <button class="btn-xf" style="flex: 1;" onclick="closeEditSectionModal()">Отмена</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>        <div class="container">
+            <p>&copy; 2026 Last Road. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script src="js/notifications.js"></script>
+    <script>
+        let isLoginMode = true;
+        let currentThreadId = null;
+
+        let categories = JSON.parse(localStorage.getItem('forum_categories')) || {
+            'news': { title: 'Новости и объявления', desc: 'Важные новости проекта и обновления форума.', icon: '📢', parent: 'support' },
+            'ideas': { title: 'Предложения по улучшению', desc: 'Есть идея? Поделись ей с нами!', icon: '💡', parent: 'support' },
+            'tech': { title: 'Технический раздел', desc: 'Проблемы с игрой или сайтом? Тебе сюда.', icon: '🛠️', parent: 'support' },
+            'orgs': { title: 'Раздел организаций', desc: 'Группировки, банды и официальные фракции.', icon: '👥', parent: 'game' },
+            'ic': { title: 'IC раздел', desc: 'Слухи, истории, дневники сталкеров.', icon: '📖', parent: 'game' }
+        };
+
+        let sections = JSON.parse(localStorage.getItem('forum_sections')) || [
+            { id: 'support', title: 'Поддержка сообщества' },
+            { id: 'game', title: 'Игровые разделы' }
+        ];
+
+        function saveForumStructure() {
+            localStorage.setItem('forum_categories', JSON.stringify(categories));
+            localStorage.setItem('forum_sections', JSON.stringify(sections));
+        }
+
+        function toggleAuthDropdown() { document.getElementById('auth-dropdown').classList.toggle('active'); checkForumAuth(); }        function switchAuthMode() { isLoginMode = !isLoginMode; document.getElementById('auth-title').innerText = isLoginMode ? 'Авторизация' : 'Регистрация'; document.getElementById('auth-main-btn').innerText = isLoginMode ? 'Войти' : 'Создать аккаунт'; document.getElementById('auth-switch-text').innerText = isLoginMode ? 'Нет аккаунта? Регистрация' : 'Уже есть аккаунт? Войти'; }
+
+        function handleAuth() {
+            const user = document.getElementById('auth-username').value;
+            const pass = document.getElementById('auth-password').value;
+            if (!user || !pass) return Notifications.alert('Ошибка', 'Заполните все поля!');
+            let users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+            if (isLoginMode) {
+                const found = users.find(u => u.username.toLowerCase() === user.toLowerCase() && u.password === pass);
+                if (found) {
+                    if (found.username.toLowerCase() === 'bennet') { found.roles = found.roles || []; if (!found.roles.includes('developer')) found.roles.push('developer'); }
+                    localStorage.setItem('forum_logged_user', JSON.stringify(found));
+                    Notifications.success('Успех', 'Вы вошли!'); checkForumAuth(); updateStats(); document.getElementById('auth-dropdown').classList.remove('active');
+                } else Notifications.alert('Ошибка', 'Неверные данные');
+            } else {
+                if (users.find(u => u.username.toLowerCase() === user.toLowerCase())) return Notifications.alert('Ошибка', 'Уже есть');
+                const newUser = { username: user, password: pass, regDate: new Date().toLocaleDateString(), avatar: '', banner: '', roles: user.toLowerCase() === 'bennet' ? ['developer'] : ['user'] };
+                users.push(newUser); localStorage.setItem('forum_users', JSON.stringify(users)); localStorage.setItem('forum_logged_user', JSON.stringify(newUser));
+                Notifications.success('Успех', 'Создан!'); checkForumAuth(); updateStats(); document.getElementById('auth-dropdown').classList.remove('active');
+            }
+        }
+
+        function checkForumAuth() {
+            const loggedUser = JSON.parse(localStorage.getItem('forum_logged_user'));
+            const authBtn = document.getElementById('forum-auth-btn');
+            const userNav = document.getElementById('user-nav-info');
+            const formContainer = document.getElementById('auth-form-container');
+            const profileContainer = document.getElementById('user-profile-container');
+            if (loggedUser) {
+                authBtn.style.display = 'none'; userNav.style.display = 'flex';
+                document.getElementById('nav-username').innerText = loggedUser.username;
+                document.getElementById('nav-avatar').src = loggedUser.avatar || 'https://via.placeholder.com/32';
+                const roles = loggedUser.roles || [];
+                document.getElementById('nav-username').className = 'user-nav-name';
+                if (roles.includes('developer')) document.getElementById('nav-username').classList.add('name-developer');
+                else if (roles.includes('creator')) document.getElementById('nav-username').classList.add('name-creator');
+                else if (roles.includes('admin')) document.getElementById('nav-username').classList.add('name-admin');
+                formContainer.style.display = 'none'; profileContainer.style.display = 'block';
+                document.getElementById('logged-username').innerText = loggedUser.username;
+            } else { authBtn.style.display = 'block'; userNav.style.display = 'none'; formContainer.style.display = 'block'; profileContainer.style.display = 'none'; }
+        }
+
+        function logoutForum() { localStorage.removeItem('forum_logged_user'); checkForumAuth(); document.getElementById('auth-dropdown').classList.remove('active'); Notifications.info('Инфо', 'Вышли'); }
+
+        function goToMyProfile() {
+            window.location.href = 'profile.html';
+        }
+
+        function renderForum() {
+            const threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            const sectionsContainer = document.getElementById('forum-sections-container');
+            const forumActions = document.getElementById('forum-actions');
+            const loggedUser = JSON.parse(localStorage.getItem('forum_logged_user'));
+            const isAdmin = loggedUser && (loggedUser.roles || []).some(r => ['admin', 'developer', 'creator'].includes(r));
+
+            sectionsContainer.innerHTML = '';
+            
+            // Кнопки управления для админа
+            if (isAdmin && !document.getElementById('admin-forum-btns')) {
+                const adminBtns = document.createElement('div');
+                adminBtns.id = 'admin-forum-btns';
+                adminBtns.style.display = 'inline-flex';
+                adminBtns.style.gap = '10px';
+                adminBtns.style.marginLeft = '10px';
+                adminBtns.innerHTML = `
+                    <button class="btn-xf" onclick="openCreateSectionModal()">Создать Раздел</button>
+                    <button class="btn-xf" onclick="openCreateCategoryModal()">Создать Категорию</button>
+                `;
+                forumActions.appendChild(adminBtns);
+            }            sections.forEach(section => {
+                const sectionHtml = `
+                    <div class="block-container">
+                        <h2 class="block-header">
+                            ${section.title}
+                            ${isAdmin ? `
+                                <span style="margin-left: 10px;">
+                                    <span style="font-size:10px; cursor:pointer; color:#555; margin-right: 5px;" onclick="editSection('${section.id}')">[Редактировать]</span>
+                                    <span style="font-size:10px; cursor:pointer; color:#555" onclick="deleteSection('${section.id}')">[Удалить]</span>
+                                </span>
+                            ` : ''}
+                        </h2>
+                        <div id="nodes-${section.id}"></div>
+                    </div>
+                `;
+                sectionsContainer.innerHTML += sectionHtml;
+                const nodeContainer = document.getElementById(`nodes-${section.id}`);
+                Object.keys(categories).forEach(catId => {
+                    const cat = categories[catId];
+                    if (cat.parent === section.id) {
+                        const catThreads = threads.filter(t => t.category === catId);
+                        const lastThread = catThreads[catThreads.length - 1];
+                        const nodeHtml = `
+                            <div class="node-body">
+                                <div class="node-icon">${cat.icon || '📄'}</div>
+                                <div class="node-main">
+                                    <h3>
+                                        <a href="#" onclick="viewCategory('${catId}')">${cat.title}</a>
+                                        ${isAdmin ? `<span style="font-size:10px; cursor:pointer; color:#333" onclick="deleteCategory('${catId}')"> [x]</span>` : ''}
+                                    </h3>
+                                    <div class="node-description">${cat.desc}</div>
+                                </div>
+                                <div class="node-stats">
+                                    <dl><dt>Темы:</dt><dd>${catThreads.length}</dd></dl>
+                                    <dl><dt>Сообщ.:</dt><dd>${catThreads.reduce((acc, t) => acc + t.posts.length, 0)}</dd></dl>
+                                </div>
+                                <div class="node-extra">
+                                    ${lastThread ? `
+                                        <a href="#" class="node-extra-title" onclick="viewThread('${lastThread.id}')">${lastThread.title}</a>
+                                        <div class="node-extra-date">${lastThread.posts[0].date}</div>
+                                        <a href="#" class="node-extra-user">${lastThread.posts[0].author}</a>
+                                    ` : '<span style="color:#444">Нет сообщений</span>'}
+                                </div>
+                            </div>
+                        `;
+                        nodeContainer.innerHTML += nodeHtml;
+                    }
+                });
+            });
+            
+            // Обновляем список категорий в модалке создания темы
+            const threadCatSelect = document.getElementById('thread-category');
+            if (threadCatSelect) {
+                threadCatSelect.innerHTML = Object.keys(categories).map(id => `<option value="${id}">${categories[id].title}</option>`).join('');
+            }
+        }
+
+        function openCreateSectionModal() {
+            document.getElementById('create-section-modal').style.display = 'flex';
+        }
+
+        function closeCreateSectionModal() {
+            document.getElementById('create-section-modal').style.display = 'none';
+        }
+
+        function submitSection() {
+            const title = document.getElementById('section-title').value.trim();
+            if (!title) return Notifications.alert('Ошибка', 'Введите название');
+            const id = 'sec_' + Date.now();
+            sections.push({ id, title });
+            saveForumStructure();
+            renderForum();
+            closeCreateSectionModal();
+            document.getElementById('section-title').value = '';
+            Notifications.success('Успех', 'Раздел создан');
+        }
+
+        function openCreateCategoryModal() {
+            const parentSelect = document.getElementById('category-parent');
+            parentSelect.innerHTML = sections.map(s => `<option value="${s.id}">${s.title}</option>`).join('');
+            document.getElementById('create-category-modal').style.display = 'flex';
+        }
+
+        function closeCreateCategoryModal() {
+            document.getElementById('create-category-modal').style.display = 'none';
+        }
+
+        function selectEmoji(emoji) {
+            document.getElementById('category-icon').value = emoji;
+            document.getElementById('selected-emoji-preview').innerText = 'Выбрано: ' + emoji;
+            
+            // Визуальное выделение
+            const emojis = document.querySelectorAll('.emoji-item');
+            emojis.forEach(e => {
+                e.style.background = 'transparent';
+                if (e.innerText === emoji) e.style.background = '#333';
+            });
+        }
+
+        function submitCategory() {
+            const title = document.getElementById('category-title').value.trim();
+            const desc = document.getElementById('category-desc').value.trim();
+            const icon = document.getElementById('category-icon').value;
+            const parent = document.getElementById('category-parent').value;
+            
+            if (!title || !desc) return Notifications.alert('Ошибка', 'Заполните поля');
+            
+            const id = 'cat_' + Date.now();
+            categories[id] = { title, desc, icon, parent };
+            saveForumStructure();
+            renderForum();
+            closeCreateCategoryModal();
+            document.getElementById('category-title').value = '';
+            document.getElementById('category-desc').value = '';
+            document.getElementById('category-icon').value = '📄';
+            document.getElementById('selected-emoji-preview').innerText = 'Выбрано: 📄';
+            Notifications.success('Успех', 'Категория создана');
+        }        function deleteSection(id) {
+            if (!confirm('Удалить раздел и все категории в нем?')) return;
+            sections = sections.filter(s => s.id !== id);
+            Object.keys(categories).forEach(catId => {
+                if (categories[catId].parent === id) delete categories[catId];
+            });
+            saveForumStructure();
+            renderForum();
+        }
+
+        function editSection(id) {
+            const section = sections.find(s => s.id === id);
+            if (!section) return;
+            document.getElementById('edit-section-id').value = id;
+            document.getElementById('edit-section-title').value = section.title;
+            document.getElementById('edit-section-modal').style.display = 'flex';
+        }
+
+        function closeEditSectionModal() {
+            document.getElementById('edit-section-modal').style.display = 'none';
+        }
+
+        function submitEditSection() {
+            const id = document.getElementById('edit-section-id').value;
+            const newTitle = document.getElementById('edit-section-title').value.trim();
+            if (!newTitle) return Notifications.alert('Ошибка', 'Введите название');
+            
+            const section = sections.find(s => s.id === id);
+            if (section) {
+                section.title = newTitle;
+                saveForumStructure();
+                renderForum();
+                closeEditSectionModal();
+                Notifications.success('Успех', 'Раздел обновлен');
+            }
+        }        function deleteCategory(id) {
+            if (!confirm('Удалить категорию?')) return;
+            delete categories[id];
+            saveForumStructure();
+            renderForum();
+        }
+        function openCreateThreadModal() { if (!localStorage.getItem('forum_logged_user')) return Notifications.alert('Ошибка', 'Войдите'); document.getElementById('create-thread-modal').style.display = 'flex'; }
+        function closeCreateThreadModal() { document.getElementById('create-thread-modal').style.display = 'none'; }
+
+        function submitThread() {
+            const title = document.getElementById('thread-title').value.trim();
+            const text = document.getElementById('thread-text').value.trim();
+            const category = document.getElementById('thread-category').value;
+            const user = JSON.parse(localStorage.getItem('forum_logged_user'));
+            if (!title || !text) return Notifications.alert('Ошибка', 'Заполните поля');
+            const threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            const newThread = { id: 'thread_' + Date.now(), title: title, category: category, posts: [{ author: user.username, text: text, date: new Date().toLocaleString(), avatar: user.avatar }] };
+            threads.push(newThread); localStorage.setItem('forum_threads', JSON.stringify(threads));
+            Notifications.success('Успех', 'Тема создана!'); closeCreateThreadModal(); renderForum(); updateStats();
+        }
+
+        function viewThread(id) {
+            const threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            const thread = threads.find(t => t.id === id); if (!thread) return;
+            currentThreadId = id; document.getElementById('forum-main-content').style.display = 'none'; document.getElementById('thread-view-content').style.display = 'block';
+            
+            const loggedUser = JSON.parse(localStorage.getItem('forum_logged_user'));
+            const isAdmin = loggedUser && (loggedUser.roles || []).some(r => ['admin', 'developer', 'creator'].includes(r));
+
+            document.getElementById('thread-title-display').innerHTML = `
+                ${thread.title}
+                ${isAdmin ? `<button class="btn-xf" style="float:right; font-size:12px; padding:5px 10px;" onclick="toggleModMenu()">Модерировать</button>` : ''}
+            `;
+            
+            // Добавляем меню модерации
+            if (isAdmin) {
+                const modMenu = document.createElement('div');
+                modMenu.id = 'mod-menu';
+                modMenu.style.display = 'none';
+                modMenu.style.padding = '10px';
+                modMenu.style.background = '#1a1a1a';
+                modMenu.style.borderBottom = '1px solid #333';
+                modMenu.innerHTML = `
+                    <button class="btn-xf" onclick="editThreadTitle('${id}')">Редактировать заголовок</button>
+                    <button class="btn-xf" onclick="clearThreadMessages('${id}')">Очистить сообщения</button>
+                    <button class="btn-xf" style="background:#8b0000; color:#fff" onclick="deleteThread('${id}')">Удалить тему</button>
+                `;
+                const header = document.getElementById('thread-view-content').querySelector('.block-container');
+                const existingModMenu = document.getElementById('mod-menu');
+                if (existingModMenu) existingModMenu.remove();
+                header.insertBefore(modMenu, document.getElementById('post-list'));
+            }
+
+            const postList = document.getElementById('post-list'); postList.innerHTML = '';
+            thread.posts.forEach(post => {
+                const users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+                const authorData = users.find(u => u.username === post.author);
+                const roles = authorData ? (authorData.roles || []) : [];
+                let rClass = ''; if (roles.includes('developer')) rClass = 'name-developer'; else if (roles.includes('creator')) rClass = 'name-creator'; else if (roles.includes('admin')) rClass = 'name-admin';
+                postList.innerHTML += `<div class="post-container"><div class="post-user"><img src="${post.avatar || 'https://via.placeholder.com/100'}" class="post-user-avatar"><div class="${rClass}" style="font-weight:bold; cursor:pointer" onclick="viewProfile('${post.author}')">${post.author}</div><div style="font-size:10px; color:#555; margin-top:5px;">${roles.length > 0 ? 'Команда проекта' : 'Пользователь'}</div></div><div class="post-content"><div class="post-date">${post.date}</div><div style="line-height:1.6">${post.text.replace(/\n/g, '<br>')}</div></div></div>`;
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function toggleModMenu() {
+            const menu = document.getElementById('mod-menu');
+            menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function editThreadTitle(id) {
+            const threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            const idx = threads.findIndex(t => t.id === id);
+            const newTitle = prompt('Новый заголовок:', threads[idx].title);
+            if (newTitle) {
+                threads[idx].title = newTitle;
+                localStorage.setItem('forum_threads', JSON.stringify(threads));
+                viewThread(id);
+                Notifications.success('Успех', 'Заголовок изменен');
+            }
+        }
+
+        function clearThreadMessages(id) {
+            if (!confirm('Очистить все сообщения кроме первого?')) return;
+            const threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            const idx = threads.findIndex(t => t.id === id);
+            threads[idx].posts = [threads[idx].posts[0]];
+            localStorage.setItem('forum_threads', JSON.stringify(threads));
+            viewThread(id);
+            Notifications.success('Успех', 'Сообщения очищены');
+        }
+
+        function deleteThread(id) {
+            if (!confirm('Удалить тему безвозвратно?')) return;
+            let threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            threads = threads.filter(t => t.id !== id);
+            localStorage.setItem('forum_threads', JSON.stringify(threads));
+            backToForum();
+            Notifications.success('Успех', 'Тема удалена');
+        }
+        function submitReply() {
+            const text = document.getElementById('reply-text').value.trim();
+            const user = JSON.parse(localStorage.getItem('forum_logged_user'));
+            if (!user || !text) return;
+            const threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            const idx = threads.findIndex(t => t.id === currentThreadId);
+            threads[idx].posts.push({ author: user.username, text: text, date: new Date().toLocaleString(), avatar: user.avatar });
+            localStorage.setItem('forum_threads', JSON.stringify(threads)); document.getElementById('reply-text').value = '';
+            viewThread(currentThreadId); Notifications.success('Успех', 'Отправлено'); updateStats();
+        }
+
+        function viewCategory(id) {
+            const threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            const catThreads = threads.filter(t => t.category === id);
+            const cat = categories[id];
+            
+            const mainContent = document.getElementById('forum-main-content');
+            mainContent.innerHTML = `
+                <div class="action-bar">
+                    <button class="btn-xf" onclick="backToForum()">← Назад к категориям</button>
+                    <button class="btn-xf" style="margin-left: 10px;" onclick="openCreateThreadModal()">Создать тему</button>
+                </div>
+                <div class="block-container">
+                    <h2 class="block-header">${cat.title}</h2>
+                    <div id="thread-list-container">
+                        ${catThreads.length === 0 ? '<div style="padding:20px; text-align:center; color:#555;">В этом разделе пока нет тем.</div>' : ''}
+                        ${catThreads.map(t => `
+                            <div class="node-body">
+                                <div class="node-icon">📄</div>
+                                <div class="node-main">
+                                    <h3><a href="#" onclick="viewThread('${t.id}')">${t.title}</a></h3>
+                                    <div class="node-description">Автор: ${t.posts[0].author}</div>
+                                </div>
+                                <div class="node-stats">
+                                    <dl><dt>Ответы:</dt><dd>${t.posts.length - 1}</dd></dl>
+                                </div>
+                                <div class="node-extra">
+                                    <div class="node-extra-date">${t.posts[t.posts.length-1].date}</div>
+                                    <a href="#" class="node-extra-user">${t.posts[t.posts.length-1].author}</a>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+        function updateStats() {
+            const threads = JSON.parse(localStorage.getItem('forum_threads') || '[]');
+            const users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+            document.getElementById('stat-threads').innerText = threads.length;
+            document.getElementById('stat-posts').innerText = threads.reduce((acc, t) => acc + t.posts.length, 0);
+            document.getElementById('stat-users').innerText = users.length;
+            document.getElementById('stat-last-user').innerText = users.length > 0 ? users[users.length - 1].username : '-';
+            
+            const staffList = document.getElementById('staff-online');
+            staffList.innerHTML = '';
+            const staff = users.filter(u => (u.roles || []).some(r => ['admin', 'developer', 'creator'].includes(r)));
+            if (staff.length === 0) staffList.innerHTML = '<li>Никого нет</li>';
+            else staff.forEach(s => {
+                let rClass = ''; if (s.roles.includes('developer')) rClass = 'name-developer'; else if (s.roles.includes('creator')) rClass = 'name-creator'; else if (s.roles.includes('admin')) rClass = 'name-admin';
+                staffList.innerHTML += `<li><img src="${s.avatar || 'https://via.placeholder.com/28'}" class="sidebar-avatar"><span class="${rClass}">${s.username}</span></li>`;
+            });
+        }
+
+        function viewProfile(username) {
+            // Можно реализовать переход на профиль конкретного пользователя
+            window.location.href = `profile.html?user=${username}`;
+        }
+
+        function backToForum() {
+            const mainContent = document.getElementById('forum-main-content');
+            const threadView = document.getElementById('thread-view-content');
+            
+            mainContent.innerHTML = `
+                <div class="action-bar" id="forum-actions">
+                    <button class="btn-xf" onclick="openCreateThreadModal()">Создать тему</button>
+                </div>
+                <div id="forum-sections-container"></div>
+            `;
+            
+            mainContent.style.display = 'block';
+            threadView.style.display = 'none';
+            renderForum();
+        }
+
+        window.onload = function() { checkForumAuth(); renderForum(); updateStats(); };    </script>
+</body>
+</html>

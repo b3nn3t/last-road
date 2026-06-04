@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - Админ-панель</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&family=Oswald:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/notifications.js"></script>
+    <style>
+        body { font-family: 'Roboto', sans-serif; background-color: #f4f4f4; color: #000; margin: 0; padding: 0; }
+        .admin-header { background: #000; color: #fff; padding: 15px 0; margin-bottom: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.3); }
+        .header-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .admin-header h1 { font-family: 'Oswald', sans-serif; margin: 0; font-size: 24px; letter-spacing: 1px; color: var(--primary-color); }
+        .main-container { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: grid; grid-template-columns: 280px 1fr; gap: 30px; }
+        .admin-sidebar { background: #fff; border: 1px solid #ddd; height: fit-content; padding: 10px 0; }
+        .admin-nav-list { list-style: none; padding: 0; margin: 0; }
+        .admin-nav-list li a { display: block; padding: 15px 25px; color: #333; text-decoration: none; font-weight: bold; text-transform: uppercase; font-size: 13px; border-left: 4px solid transparent; transition: 0.2s; cursor: pointer; }
+        .admin-nav-list li a:hover { background: #f9f9f9; color: #000; }
+        .admin-nav-list li a.active { background: #f0f0f0; color: #000; border-left-color: #000; }
+        .admin-main { background: #fff; border: 1px solid #ddd; padding: 30px; min-height: 600px; }
+        .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; border-bottom: 2px solid #eee; padding-bottom: 15px; }
+        .section-title h2 { margin: 0; font-family: 'Oswald', sans-serif; text-transform: uppercase; font-size: 22px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { background: #f8f8f8; text-align: left; padding: 12px 15px; font-size: 12px; text-transform: uppercase; color: #666; border-bottom: 2px solid #eee; }
+        td { padding: 15px; border-bottom: 1px solid #eee; font-size: 14px; }
+        .btn-admin { padding: 8px 12px; font-size: 11px; font-weight: bold; text-transform: uppercase; border: none; cursor: pointer; margin-right: 5px; min-width: 90px; color: #fff; border-radius: 3px; transition: 0.2s; }
+        .btn-admin:hover { opacity: 0.8; transform: translateY(-1px); }
+        .btn-admin:active { transform: translateY(0); }
+        .btn-approve { background: #28a745; }
+        .btn-reject { background: #dc3545; }
+        .btn-retest { background: #fd7e14; }
+        .btn-view { background: #007bff; }
+        .badge { padding: 4px 8px; font-size: 11px; font-weight: bold; text-transform: uppercase; color: #fff; display: inline-block; border-radius: 2px; }
+        .badge-pending { background: #ffcc00; color: #000; }
+        .badge-approved { background: #28a745; }
+        .badge-rejected { background: #dc3545; }
+        .badge-retest { background: #fd7e14; }
+        .card { background: #f9f9f9; border: 1px solid #eee; padding: 20px; margin-bottom: 20px; }
+        input[type="text"], textarea { width: 100%; padding: 10px; border: 1px solid #ccc; box-sizing: border-box; margin-top: 5px; }
+        
+        /* Стили для редактора текста */
+        .editor-toolbar {
+            display: flex;
+            gap: 5px;
+            background: #eee;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-bottom: none;
+            margin-top: 10px;
+        }
+        .editor-btn {
+            padding: 5px 10px;
+            background: #fff;
+            border: 1px solid #ccc;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .editor-btn:hover { background: #f0f0f0; }
+        .editor-content {
+            width: 100%;
+            min-height: 150px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            background: #fff;
+            overflow-y: auto;
+            outline: none;
+        }
+        .editor-content b { font-weight: bold; }
+        .editor-content i { font-style: italic; }
+        .editor-content:empty:before {
+            content: attr(placeholder);
+            color: #999;
+            cursor: text;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-header">
+        <div class="header-container">
+            <h1>LAST ROAD ADMIN</h1>
+            <a href="ucp.html" style="color: #fff; text-decoration: none; font-size: 13px; font-weight: bold; text-transform: uppercase;">← Вернуться в UCP</a>
+        </div>
+    </div>
+
+    <div class="main-container">
+        <aside class="admin-sidebar">
+            <ul class="admin-nav-list">
+                <li><a id="nav-requests" onclick="showTab('requests')">Заявки UCP</a></li>
+                <li><a id="nav-news" onclick="showTab('news')">Новости сайта</a></li>
+                <li><a id="nav-edit-rules" onclick="showTab('edit-rules')">Редактировать правила</a></li>
+                <li><a id="nav-quiz" onclick="showTab('quiz')">Вопросы теста</a></li>
+            </ul>
+        </aside>
+
+        <main class="admin-main">
+            <!-- Заявки -->
+            <div id="tab-requests" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Заявки на WhiteList</h2>
+                    <button class="btn-admin" style="background: #666;" onclick="Notifications.confirm('Очистка', 'Удалить все заявки?', (res) => { if(res) { localStorage.removeItem('ucp_applications'); loadRequests(); } })">Очистить базу</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr><th>SteamID64</th><th>Персонаж</th><th>Дата</th><th>Статус</th><th>Действие</th></tr>
+                    </thead>
+                    <tbody id="requests-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Новости -->
+            <div id="tab-news" class="tab-pane" style="display:none;">
+                <div class="section-title"><h2>Управление новостями</h2></div>
+                <div class="card">
+                    <h3>Добавить новость</h3>
+                    <input type="text" id="news-title" placeholder="Заголовок...">
+                    <div class="editor-toolbar">
+                        <button class="editor-btn" onclick="execCmd('bold')">B</button>
+                        <button class="editor-btn" onclick="execCmd('italic')">I</button>
+                        <button class="editor-btn" onclick="execCmd('underline')">U</button>
+                        <button class="editor-btn" onclick="insertSpoiler()">Спойлер</button>
+                    </div>                    <div id="news-text-editor" class="editor-content" contenteditable="true" placeholder="Текст новости..."></div>
+                    <button class="btn-admin btn-approve" style="margin-top:10px;" onclick="addNews()">Опубликовать</button>
+                </div>
+                <table>
+                    <thead><tr><th>Дата</th><th>Заголовок</th><th>Действие</th></tr></thead>
+                    <tbody id="news-body"></tbody>
+                </table>
+            </div>
+
+            <!-- Правила -->
+            <div id="tab-edit-rules" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Редактирование правил</h2>
+                    <button class="btn-admin btn-approve" onclick="addRuleCategory()">+ Добавить категорию</button>
+                </div>
+                <div id="rules-categories-admin"></div>
+                <button class="btn-admin btn-approve" style="width:100%; padding:15px; margin-top:20px;" onclick="saveAllRules()">СОХРАНИТЬ ВСЕ ПРАВИЛА</button>
+            </div>
+
+            <!-- Вопросы -->
+            <div id="tab-quiz" class="tab-pane" style="display:none;">
+                <div class="section-title">
+                    <h2>Вопросы теста (UCP)</h2>
+                    <div style="display: flex; gap: 10px;">
+                        <button class="btn-admin" style="background: #666;" onclick="Notifications.alert('Подсказка по ID', '<div style=\'text-align:left; line-height:1.6;\'><p>Используйте эти ID в поле <b>ID (необяз.)</b>, чтобы связать ответы с заголовком анкеты:</p><ul style=\'margin-top:10px;\'><li><b style=\'color:var(--primary-color)\'>char-name</b> — Позывной/ФИО игрока</li><li><b style=\'color:var(--primary-color)\'>char-age</b> — Возраст персонажа</li></ul><p style=\'margin-top:10px; font-size:12px; color:#888;\'>Вопросы с этими ID не будут дублироваться в общем списке ответов.</p></div>')">Подсказка ID</button>
+                        <button class="btn-admin btn-approve" onclick="addQuizSection()">+ Добавить раздел</button>
+                    </div>
+                </div>
+                <div id="quiz-questions-admin"></div>
+                <button class="btn-admin btn-approve" style="width:100%; padding:15px; margin-top:20px;" onclick="saveQuizQuestions()">СОХРАНИТЬ ВСЕ ВОПРОСЫ</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const statusLabels = {'pending': 'Ожидает', 'approved': 'Одобрено', 'rejected': 'Отклонено', 'retest': 'Ретест'};
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-pane').forEach(t => t.style.display = 'none');
+            document.querySelectorAll('.admin-nav-list a').forEach(a => a.classList.remove('active'));
+            
+            const targetTab = document.getElementById('tab-' + tabName);
+            const targetNav = document.getElementById('nav-' + tabName);
+            
+            if (targetTab) targetTab.style.display = 'block';
+            if (targetNav) targetNav.classList.add('active');
+            
+            localStorage.setItem('admin_active_tab', tabName);
+
+            if (tabName === 'requests') loadRequests();
+            if (tabName === 'news') loadNews();
+            if (tabName === 'edit-rules') loadRulesEditor();
+            if (tabName === 'quiz') loadQuizEditor();
+        }
+
+        function loadRequests() {
+            const body = document.getElementById('requests-body');
+            const apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            body.innerHTML = apps.length ? '' : '<tr><td colspan="5" style="text-align:center; padding:20px;">Заявок нет</td></tr>';
+            apps.forEach((app, i) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${app.steamid}</td><td><b>${app.charName}</b></td><td>${app.date}</td>
+                    <td><span class="badge badge-${app.status}">${statusLabels[app.status]}</span></td>
+                    <td style="display: flex; gap: 5px; flex-wrap: wrap;">
+                        <button class="btn-admin btn-view" onclick="viewAnswers(${i})">Ответы</button>
+                        <button class="btn-admin btn-approve" onclick="updateStatus(${i}, 'approved')">Одобрить</button>
+                        <button class="btn-admin btn-reject" onclick="updateStatus(${i}, 'rejected')">Отказ</button>
+                        <button class="btn-admin btn-retest" onclick="updateStatus(${i}, 'retest')">Ретест</button>
+                    </td>`;
+                body.appendChild(row);
+            });
+        }
+
+        function viewAnswers(i) {
+            const apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            const app = apps[i];
+            let content = `<div style="text-align:left; max-height:500px; overflow-y:auto; padding:20px; background:#111; color:#eee; border:1px solid #333; border-radius:5px;">
+                <div style="margin-bottom:20px; padding-bottom:10px; border-bottom:1px solid #333;">
+                    <div style="font-size:12px; color:var(--primary-color); text-transform:uppercase; margin-bottom:5px;">Персонаж</div>
+                    <div style="font-size:20px; font-family:'Oswald', sans-serif; font-weight:bold; color:#fff;">${app.charName}</div>
+                    <div style="font-size:14px; color:#888; margin-top:5px;">Возраст: <span style="color:#fff;">${app.charAge}</span></div>
+                </div>`;
+            
+            app.answers.forEach(a => {
+                if (a.id === 'char-name' || a.id === 'char-age') return;
+                content += `<div style="margin-bottom:20px; background:#1a1a1a; padding:15px; border-left:3px solid var(--primary-color);">
+                    <b style="color:#888; font-size:11px; text-transform:uppercase; display:block; margin-bottom:8px; letter-spacing:1px;">${a.question}</b>
+                    <div style="color:#ddd; font-size:15px; white-space: pre-wrap; line-height:1.5;">${a.answer}</div>
+                </div>`;
+            });
+            content += `</div>`;
+            Notifications.alert(`Проверка анкеты`, content);
+        }
+
+        function updateStatus(i, status) {
+            let apps = JSON.parse(localStorage.getItem('ucp_applications') || '[]');
+            if (status === 'approved') {
+                apps[i].status = status; apps[i].adminComment = "Вы успешно прошли UCP тест и ваш персонаж одобрен! Можете начинать игру!";
+                localStorage.setItem('ucp_applications', JSON.stringify(apps)); loadRequests(); Notifications.alert('Успех', 'Одобрено!');
+            } else {
+                Notifications.prompt(status === 'rejected' ? 'Отказ' : 'Ретест', 'Причина:', (r) => {
+                    if (r === null) return; apps[i].status = status; apps[i].adminComment = r || 'Без причины';
+                    localStorage.setItem('ucp_applications', JSON.stringify(apps)); loadRequests();
+                });
+            }
+        }
+
+        function loadNews() {
+            const body = document.getElementById('news-body');
+            const news = JSON.parse(localStorage.getItem('site_news') || '[]');
+            body.innerHTML = news.length ? '' : '<tr><td colspan="3" style="text-align:center; padding:20px; color:#999;">Новостей нет</td></tr>';
+            news.forEach((n, i) => {
+                const row = document.createElement('tr');
+                row.innerHTML = `<td>${n.date}</td><td>${n.title}</td><td style="text-align:right;"><button class="btn-admin btn-reject" onclick="deleteNews(${i})">Удалить</button></td>`;
+                body.appendChild(row);
+            });
+        }
+
+        function addNews() {
+            const t = document.getElementById('news-title').value;
+            const editor = document.getElementById('news-text-editor');
+            
+            // Перед сохранением принудительно закрываем все спойлеры
+            editor.querySelectorAll('details').forEach(d => d.removeAttribute('open'));
+            
+            const c = editor.innerHTML;
+            if (!t || !c || c === '<br>') return Notifications.alert('Ошибка', 'Заполните поля!');
+            let news = JSON.parse(localStorage.getItem('site_news') || '[]');
+            news.unshift({title: t, text: c, date: new Date().toLocaleDateString()});
+            localStorage.setItem('site_news', JSON.stringify(news));
+            document.getElementById('news-title').value = ''; 
+            document.getElementById('news-text-editor').innerHTML = '';
+            loadNews(); Notifications.alert('Успех', 'Опубликовано!');
+        }
+        function deleteNews(i) {
+            Notifications.confirm('Удаление', 'Удалить новость?', (res) => {
+                if(res) { let n = JSON.parse(localStorage.getItem('site_news') || '[]'); n.splice(i, 1); localStorage.setItem('site_news', JSON.stringify(n)); loadNews(); }
+            });
+        }
+
+        function loadRulesEditor() {
+            const container = document.getElementById('rules-categories-admin');
+            const saved = JSON.parse(localStorage.getItem('site_rules_v2') || '[]');
+            container.innerHTML = '';
+            if (!saved.length) addRuleCategory();
+            else saved.forEach(c => addRuleCategory(c.title, c.content));
+        }
+
+        function addRuleCategory(t = '', c = '') {
+            const div = document.createElement('div'); div.className = 'card';
+            div.innerHTML = `
+                <div style="display:flex; gap:10px; margin-bottom:10px;">
+                    <input type="text" class="cat-title" placeholder="Заголовок" value="${t}" style="flex:1; font-weight:bold;">
+                    <button class="btn-admin btn-reject" onclick="this.parentElement.parentElement.remove()">Удалить</button>
+                </div>
+                <div class="editor-toolbar">
+                    <button class="editor-btn" onclick="execCmd('bold')">B</button>
+                    <button class="editor-btn" onclick="execCmd('italic')">I</button>
+                    <button class="editor-btn" onclick="execCmd('underline')">U</button>
+                    <button class="editor-btn" onclick="insertSpoiler()">Спойлер</button>
+                </div>
+                <div class="editor-content cat-content" contenteditable="true" placeholder="Текст...">${c}</div>
+            `;
+            document.getElementById('rules-categories-admin').appendChild(div);
+        }
+
+        function saveAllRules() {
+            const data = [];
+            document.querySelectorAll('#rules-categories-admin .card').forEach(card => {
+                const t = card.querySelector('.cat-title').value;
+                const editor = card.querySelector('.cat-content');
+                
+                // Перед сохранением принудительно закрываем все спойлеры в редакторе
+                editor.querySelectorAll('details').forEach(d => d.removeAttribute('open'));
+                
+                const c = editor.innerHTML;
+                if (t) data.push({title: t, content: c});
+            });
+            localStorage.setItem('site_rules_v2', JSON.stringify(data));
+            Notifications.alert('Успех', 'Правила сохранены!');
+        }
+        let lastEditor = null;
+        document.addEventListener('click', (e) => {
+            if (e.target.contentEditable === 'true') {
+                lastEditor = e.target;
+            }
+        });
+
+        function insertSpoiler() {
+            const targetEditor = lastEditor;
+            if (!targetEditor) return Notifications.alert('Ошибка', 'Сначала кликните в поле текста!');
+
+            Notifications.prompt("Новый спойлер", "Введите заголовок спойлера:", (title) => {
+                if (title === null || title.trim() === "") return;
+                
+                const html = `
+                    <details class="spoiler-block" style="background: #1a1a1a; border: 1px solid #333; padding: 8px 12px; margin: 5px 0; border-radius: 4px; display: inline-block; min-width: 200px;">
+                        <summary style="cursor: pointer; color: var(--primary-color); font-weight: bold; outline: none; font-size: 14px;">${title}</summary>
+                        <div class="spoiler-content" style="margin-top: 8px; color: #ccc; font-size: 13px; border-top: 1px solid #333; padding-top: 8px;">...</div>
+                    </details>
+                    <span>&nbsp;</span>
+                `;
+                
+                targetEditor.focus();
+                document.execCommand('insertHTML', false, html);
+            });
+        }
+
+        function execCmd(command, value = null) {
+            document.execCommand(command, false, value);
+        }
+
+        function loadQuizEditor() {
+            const container = document.getElementById('quiz-questions-admin');
+            const saved = JSON.parse(localStorage.getItem('ucp_quiz_config'));
+            const config = (saved && saved.sections) ? saved : { sections: [] };
+            container.innerHTML = '';
+            config.sections.forEach(s => addQuizSection(s));
+        }
+
+        function addQuizSection(s = { title: '', questions: [] }) {
+            const sectionDiv = document.createElement('div');
+            sectionDiv.className = 'card quiz-section-card';
+            sectionDiv.style.borderLeft = '6px solid #000';
+            sectionDiv.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:15px; background:#f0f0f0; padding:10px;">
+                    <input type="text" class="s-title" value="${s.title}" placeholder="Заголовок раздела" style="font-weight:bold; font-size:18px; flex:1; margin-right:10px;">
+                    <button class="btn-admin btn-reject" onclick="this.parentElement.parentElement.remove()">Удалить раздел</button>
+                </div>
+                <div class="questions-container"></div>
+                <button class="btn-admin btn-approve" onclick="addQuizQuestionToSection(this)" style="width:100%; margin-top:10px;">+ Добавить вопрос в этот раздел</button>
+            `;
+            document.getElementById('quiz-questions-admin').appendChild(sectionDiv);
+            const qContainer = sectionDiv.querySelector('.questions-container');
+            if (s.questions) {
+                s.questions.forEach(q => addQuizQuestionToSection(qContainer, q));
+            }
+        }
+
+        function addQuizQuestionToSection(target, q = { type: 'text', label: '', placeholder: 'Ваш ответ...', rows: 1, id: '' }) {
+            let container;
+            if (target instanceof HTMLElement && target.classList.contains('questions-container')) {
+                container = target;
+            } else if (target instanceof HTMLElement) {
+                container = target.parentElement.querySelector('.questions-container');
+            } else {
+                container = document.querySelector('.quiz-section-card:last-child .questions-container');
+            }
+            if (!container) return;
+            const div = document.createElement('div');
+            div.className = 'card quiz-question-card';
+            div.style.background = '#fdfdfd';
+            div.style.marginLeft = '20px';
+            div.style.border = '1px solid #eee';
+            let optionsHtml = '';
+            if (q.type === 'select' && q.options) {
+                q.options.forEach(opt => {
+                    optionsHtml += `<div class="option-row" style="display:flex; gap:5px; margin-bottom:5px;">
+                        <input type="text" class="opt-text" placeholder="Текст ответа" value="${opt.text}" style="flex:1;">
+                        <input type="text" class="opt-value" placeholder="Значение" value="${opt.value}" style="width:100px;">
+                        <button class="btn-admin btn-reject" onclick="this.parentElement.remove()" style="min-width:30px;">×</button>
+                    </div>`;
+                });
+            }
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <select class="q-type" onchange="toggleQuestionType(this)" style="width:150px;">
+                        <option value="text" ${q.type === 'text' ? 'selected' : ''}>Текст (textarea)</option>
+                        <option value="select" ${q.type === 'select' ? 'selected' : ''}>Выбор (select)</option>
+                    </select>
+                    <div style="display:flex; gap:5px;">
+                        <input type="text" class="q-id" value="${q.id || ''}" placeholder="ID (например: char-name)" style="width:120px; font-size:11px;">
+                        <button class="btn-admin btn-reject" onclick="this.parentElement.parentElement.parentElement.remove()">Удалить вопрос</button>
+                    </div>
+                </div>
+                <label style="font-size:12px; color:#666;">Текст вопроса:</label>
+                <input type="text" class="q-label" value="${q.label}" placeholder="Например: Как зовут вашего персонажа?">
+                <div class="q-text-settings" style="display: ${q.type === 'text' ? 'block' : 'none'}; margin-top:10px;">
+                    <label style="font-size:12px; color:#666;">Подсказка (placeholder):</label>
+                    <input type="text" class="q-placeholder" value="${q.placeholder || ''}">
+                    <label style="font-size:12px; color:#666;">Кол-во строк (1 для обычной строки):</label>
+                    <input type="number" class="q-rows" value="${q.rows || 1}" style="width:60px; padding:5px;">
+                </div>
+                <div class="q-select-settings" style="display: ${q.type === 'select' ? 'block' : 'none'}; margin-top:10px;">
+                    <label style="font-size:12px; color:#666;">Варианты ответов:</label>
+                    <div class="options-container">${optionsHtml}</div>
+                    <button class="btn-admin btn-approve" onclick="addOption(this)" style="margin-top:5px;">+ Добавить вариант</button>
+                </div>
+            `;
+            container.appendChild(div);
+        }
+
+        function toggleQuestionType(select) {
+            const card = select.parentElement.parentElement;
+            card.querySelector('.q-text-settings').style.display = select.value === 'text' ? 'block' : 'none';
+            card.querySelector('.q-select-settings').style.display = select.value === 'select' ? 'block' : 'none';
+        }
+
+        function addOption(btn) {
+            const container = btn.parentElement.querySelector('.options-container');
+            const div = document.createElement('div');
+            div.className = 'option-row';
+            div.style = "display:flex; gap:5px; margin-bottom:5px;";
+            div.innerHTML = `
+                <input type="text" class="opt-text" placeholder="Текст ответа" style="flex:1;">
+                <input type="text" class="opt-value" placeholder="Значение" style="width:100px;">
+                <button class="btn-admin btn-reject" onclick="this.parentElement.remove()" style="min-width:30px;">×</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function saveQuizQuestions() {
+            const config = { sections: [] };
+            document.querySelectorAll('.quiz-section-card').forEach(sCard => {
+                const section = { title: sCard.querySelector('.s-title').value, questions: [] };
+                sCard.querySelectorAll('.quiz-question-card').forEach(qCard => {
+                    const type = qCard.querySelector('.q-type').value;
+                    const label = qCard.querySelector('.q-label').value;
+                    const id = qCard.querySelector('.q-id').value;
+                    if (!label) return;
+                    const q = { type, label, id };
+                    if (type === 'text') {
+                        q.placeholder = qCard.querySelector('.q-placeholder').value;
+                        q.rows = parseInt(qCard.querySelector('.q-rows').value) || 1;
+                    } else {
+                        q.options = [];
+                        qCard.querySelectorAll('.option-row').forEach(row => {
+                            const text = row.querySelector('.opt-text').value;
+                            const value = row.querySelector('.opt-value').value;
+                            if (text) q.options.push({ text, value });
+                        });
+                    }
+                    section.questions.push(q);
+                });
+                config.sections.push(section);
+            });
+            localStorage.setItem('ucp_quiz_config', JSON.stringify(config));
+            Notifications.alert('Успех', 'Конфигурация теста сохранена!');
+        }
+
+        window.onload = function() {
+            const savedTab = localStorage.getItem('admin_active_tab') || 'requests';
+            showTab(savedTab);
+        };
+    </script>
+</body>
+</html>

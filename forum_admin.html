@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Админ-панель форума - Last Road</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #121212; color: #888; }
+        .admin-container { max-width: 1000px; margin: 100px auto 50px; padding: 0 20px; }
+        .admin-block { background: #1a1a1a; border: 1px solid #222; padding: 30px; border-radius: 4px; }
+        h2 { font-family: 'Oswald', sans-serif; color: #fff; text-transform: uppercase; margin-bottom: 20px; border-bottom: 2px solid var(--primary-color); padding-bottom: 10px; }
+        
+        .user-table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        .user-table th { text-align: left; padding: 12px; border-bottom: 2px solid #333; color: #fff; font-family: 'Oswald'; text-transform: uppercase; font-size: 14px; }
+        .user-table td { padding: 12px; border-bottom: 1px solid #222; font-size: 13px; }
+        
+        .role-select { background: #000; color: #fff; border: 1px solid #333; padding: 5px; border-radius: 4px; }
+        .save-btn { background: var(--primary-color); color: #000; border: none; padding: 5px 10px; font-weight: bold; cursor: pointer; border-radius: 4px; font-size: 11px; text-transform: uppercase; }
+        .save-btn:hover { background: #fff; }
+
+        .badge { padding: 2px 8px; border-radius: 4px; font-size: 10px; font-weight: bold; text-transform: uppercase; }
+        .badge-dev { background: rgba(255,0,0,0.2); color: #ff4d4d; border: 1px solid rgba(255,77,77,0.3); }
+        .badge-user { background: #333; color: #aaa; }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo"><a href="index.html" style="color: var(--primary-color); text-decoration: none;">LAST ROAD</a></div>
+            <ul class="nav-menu">
+                <li><a href="forum.html">Вернуться на форум</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="admin-container">
+        <div class="admin-block">
+            <h2>Управление пользователями</h2>
+            <table class="user-table">
+                <thead>
+                    <tr>
+                        <th>Пользователь</th>
+                        <th>Дата регистрации</th>
+                        <th>Текущая роль</th>
+                        <th>Изменить роль</th>
+                        <th>Действие</th>
+                    </tr>
+                </thead>
+                <tbody id="user-list-body">
+                    <!-- Заполняется через JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="js/notifications.js"></script>
+    <script>
+        window.onload = function() {
+            const loggedUser = JSON.parse(localStorage.getItem('forum_logged_user'));
+            if (!loggedUser || loggedUser.role !== 'developer') {
+                alert('Доступ запрещен!');
+                window.location.href = 'forum.html';
+                return;
+            }
+            renderUsers();
+        };
+
+        function renderUsers() {
+            const users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+            const tbody = document.getElementById('user-list-body');
+            tbody.innerHTML = '';
+
+            users.forEach((user, index) => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="color: ${user.role === 'developer' ? '#ff4d4d' : '#fff'}; font-weight: bold;">${user.username}</td>
+                    <td>${user.regDate || '-'}</td>
+                    <td><span class="badge ${user.role === 'developer' ? 'badge-dev' : 'badge-user'}">${user.role === 'developer' ? 'Разработчик' : 'Пользователь'}</span></td>
+                    <td>
+                        <select class="role-select" id="role-select-${index}">
+                            <option value="user" ${user.role !== 'developer' ? 'selected' : ''}>Пользователь</option>
+                            <option value="developer" ${user.role === 'developer' ? 'selected' : ''}>Разработчик</option>
+                        </select>
+                    </td>
+                    <td>
+                        <button class="save-btn" onclick="updateUserRole(${index})">Сохранить</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateUserRole(index) {
+            const users = JSON.parse(localStorage.getItem('forum_users') || '[]');
+            const newRole = document.getElementById(`role-select-${index}`).value;
+            
+            users[index].role = newRole;
+            localStorage.setItem('forum_users', JSON.stringify(users));
+            
+            // Если обновили роль самому себе, обновляем и сессию
+            const loggedUser = JSON.parse(localStorage.getItem('forum_logged_user'));
+            if (loggedUser.username === users[index].username) {
+                localStorage.setItem('forum_logged_user', JSON.stringify(users[index]));
+            }
+
+            Notifications.success('Успех', `Роль пользователя ${users[index].username} обновлена!`);
+            renderUsers();
+        }
+    </script>
+</body>
+</html>

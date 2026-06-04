@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last Road - S.T.A.L.K.E.R. Role Play</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .hero {
+            background: linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.8)), 
+                        url('img/hero-bg.jpg') no-repeat center center/cover !important;
+        }
+    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header>
+        <nav>
+            <div class="logo">LAST ROAD</div>
+            <ul class="nav-menu">
+                <li><a href="rules.html">Правила</a></li>
+                <li><a href="forum.html">Форум</a></li>
+                <li><a href="https://discord.gg/DNh8Z2Fk" target="_blank">Дискорд</a></li>
+            </ul>
+            <div class="auth-buttons" id="auth-zone">
+                <a href="#" onclick="login()" class="btn btn-primary" id="steam-login">Войти через Steam</a>
+                <a href="ucp.html" class="btn btn-outline" id="ucp-btn" style="display: none;">Личный кабинет</a>
+            </div>
+        </nav>
+    </header>
+    <script>
+        function login() {
+            localStorage.setItem('isLoggedIn', 'true');
+            updateAuthUI();
+        }
+
+        function updateAuthUI() {
+            const isLoggedIn = localStorage.getItem('isLoggedIn');
+            if (isLoggedIn === 'true') {
+                const loginBtn = document.getElementById('steam-login');
+                const ucpBtn = document.getElementById('ucp-btn');
+                if (loginBtn) loginBtn.style.display = 'none';
+                if (ucpBtn) ucpBtn.style.display = 'inline-block';
+            }
+        }
+
+        // Загрузка новостей из localStorage
+        function loadSiteNews() {
+            const track = document.getElementById('news-track');
+            const controls = document.querySelector('.carousel-controls');
+            if (!track) return;
+
+            const news = JSON.parse(localStorage.getItem('site_news') || '[]');
+            
+            if (news.length === 0) {
+                track.style.justifyContent = 'center'; // Центрируем
+                if (controls) controls.style.display = 'none'; // Скрываем кнопки
+                track.innerHTML = `
+                    <div class="news-card" style="min-width: 300px; max-width: 400px;">
+                        <div class="news-date">Система</div>
+                        <h3>Новостей пока нет</h3>
+                        <p>Следите за обновлениями проекта в ближайшее время!</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // Если новостей 1 или 2, центрируем их
+            if (news.length <= 2) {
+                track.style.justifyContent = 'center';
+                if (controls) controls.style.display = 'none'; // Скрываем стрелки, так как листать нечего
+            } else {
+                track.style.justifyContent = 'flex-start';
+                if (controls) controls.style.display = 'flex';
+            }
+
+            track.innerHTML = '';
+            news.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'news-card';
+                card.innerHTML = `
+                    <div class="news-date">${item.date}</div>
+                    <h3>${item.title}</h3>
+                    <p>${item.text}</p>
+                    <a href="#" class="news-more">Читать далее →</a>
+                `;
+                track.appendChild(card);
+            });
+        }
+        window.onload = function() {
+            updateAuthUI();
+            loadSiteNews();
+        };
+    </script>
+    <section class="hero">
+        <div class="container">
+            <h1>ИГРАЙ В САМЫЙ ИНТЕРЕСНЫЙ ПРОЕКТ DAYZ</h1>
+            <p>Окунись в атмосферу Чернобыльской Зоны Отчуждения и насладись качественной ролевой игрой на проекте Last Road RP.</p>
+            <div class="hero-actions">
+                <a href="#how-to-start" class="btn btn-large btn-primary">Начать игру</a>
+                <a href="#features" class="btn btn-large btn-outline">О проекте</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="news">
+        <div class="container">
+            <h2>Новости проекта</h2>
+            <div class="news-carousel">
+                <div class="news-track" id="news-track">
+                    <div class="news-card">
+                        <div class="news-date">10.03.2026</div>
+                        <h3>Открытие регистрации!</h3>
+                        <p>Мы рады сообщить, что открыта автоматическая регистрация через сайт. Теперь каждый может подать заявку через UCP.</p>
+                        <a href="#" class="news-more">Читать далее →</a>
+                    </div>
+                    <div class="news-card">
+                        <div class="news-date">08.03.2026</div>
+                        <h3>Исправление ошибок с подключением</h3>
+                        <p>Исправлены ошибки при подключении к серверу.</p>
+                        <a href="#" class="news-more">Читать далее →</a>
+                    </div>
+                    <div class="news-card">
+                        <div class="news-date">05.03.2026</div>
+                        <h3>Новая локация: Деревня Новичков</h3>
+                        <p>Наши картографы завершили работу над самой опасной зоной. Выжигатель мозгов теперь активен!</p>
+                        <a href="#" class="news-more">Читать далее →</a>
+                    </div>
+                </div>
+                <div class="carousel-controls">
+                    <button onclick="moveSlide(-1)" class="carousel-btn">❮</button>
+                    <button onclick="moveSlide(1)" class="carousel-btn">❯</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features" id="features">
+        <div class="container">
+            <h2>Уникальные возможности</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>Hard RP сервер</h3>
+                    <p>Мы ставим перед собой планку Hard RP сервера, заставляющего ваших персонажей встречаться на своем пути со взлетами и падениями.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Интересный и захватывающий контент</h3>
+                    <p>Красивые модели скинов, мутантов и оружия. Мы берём только самое лучшее.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Детализация</h3>
+                    <p>Насыщенные игровые локации, которые оставят на каждом неизгладимое впечатление. Максимальная детализация. А так-же карта, которую вы нигде не видели</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Сюжетные линии</h3>
+                    <p>Разносторонний сюжет, доступный каждому игроку. Неожиданные повороты, предательство и борьба с неизведанным.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Атмосфера Зоны</h3>
+                    <p>Уникальные звуки, погодные эффекты и визуальная составляющая, которые заставят вас поверить в реальность происходящего.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Экономика и торговля</h3>
+                    <p>Продуманная система бартера и денежных отношений. Каждый патрон на счету, а каждая сделка может стать последней.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Медицина и выживание</h3>
+                    <p>Сложная система ранений и болезней. Выживание в Зоне — это не только стрельба, но и умение вовремя перевязать раны.</p>
+                </div>
+                <div class="feature-card">
+                    <h3>Группировки</h3>
+                    <p>Вступайте в ряды официальных группировок или создайте свою банду. Влияйте на расстановку сил в Зоне Отчуждения.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="how-to-start" id="how-to-start">
+        <div class="container">
+            <h2>Как начать игру на Last Road?</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-num">1</div>
+                    <h3>Правила</h3>
+                    <p>Ознакомьтесь с правилами нашего проекта на этом сайте. Это поможет вам в прохождении регистрации.</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">2</div>
+                    <h3>UCP</h3>
+                    <p>Пройдите легкий UCP Тест, чтобы подтвердить знание правил и готовность к игре. Кнопка "Войти через Steam" или "Личный Кабинет" в правом верхнем углу сайта. Ждём именно твою заявку!</p>
+                </div>
+                <div class="step">
+                    <div class="step-num">3</div>
+                    <h3>DAYZ и Лаунчер</h3>
+                    <p>Если у вас нету официальной лицензии DAYZ, вам она понадобится! А после первого пункта, скачайте лаунчер DZSA и начните свое путешествие в Зону Отчуждения.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="download">
+        <div class="container">
+            <h2>Готовы начать?</h2>
+            <p>Если нету лицензии DAYZ, купите её по кнопке ниже. После этого, скачайте DZSA Launcher прямо сейчас. Купол уже ждёт тебя в игре!</p>
+            <div class="download-buttons">
+                <a href="https://store.steampowered.com/app/221100/DayZ/" target="_blank" class="btn btn-large btn-outline">Купить лицензию DAYZ</a>
+                <a href="https://dayzsalauncher.com/" target="_blank" class="btn btn-large btn-primary">Скачать Лаунчер DZSA</a>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2026 Last Road. Все права защищены.</p>
+        </div>
+    </footer>
+
+    <script>
+        let currentSlide = 0;
+        function moveSlide(direction) {
+            const track = document.getElementById('news-track');
+            const cards = document.querySelectorAll('.news-card');
+            if (!track || cards.length === 0) return;
+            
+            const cardWidth = cards[0].offsetWidth + 20;
+            const visibleCards = window.innerWidth > 768 ? 4 : 1;
+            const maxSlides = cards.length - visibleCards;
+            
+            currentSlide += direction;
+            if (currentSlide < 0) currentSlide = 0;
+            if (currentSlide > maxSlides) currentSlide = maxSlides;
+            
+            track.style.transform = `translateX(-${currentSlide * cardWidth}px)`;
+        }    </script>
+</body>
+</html>
